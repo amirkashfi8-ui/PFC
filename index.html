@@ -112,6 +112,10 @@
       padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
@@ -142,6 +146,14 @@
     button:disabled {
       opacity: 0.42;
       cursor: not-allowed;
+    }
+
+    .svg-ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
     }
 
     /* Sticky Top Header */
@@ -300,6 +312,7 @@
 
     .kpi-label { font-size: 11px; color: var(--text-muted); }
     .kpi-value { font-size: 15px; font-weight: 900; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--gold); font-weight: 800; margin-top: 3px; }
 
     .pos-group-title {
       font-size: 12px;
@@ -409,6 +422,14 @@
       margin-bottom: 2px;
     }
 
+    .team-att-tag {
+      display: block;
+      font-size: 11px;
+      color: #e4e4e7;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
     .team-name-box.away { text-align: left; }
 
     .score-box-pair {
@@ -422,6 +443,26 @@
       font-size: 24px;
       font-weight: 900;
       color: var(--gold);
+    }
+
+    .crowd-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .crowd-box {
+      background: rgba(9, 9, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .controls-row {
@@ -699,7 +740,12 @@
       </div>
 
       <div style="display:flex; gap:6px; align-items:center;">
-        <button class="gold" id="btnInstallApp" onclick="triggerInstallPrompt()" style="display:none;">نصب اپ</button>
+        <button class="gold" id="btnInstallApp" onclick="triggerInstallPrompt()" style="display:none;">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+          <span>نصب اپ</span>
+        </button>
         <button class="primary" id="btnNextAction" onclick="smartNextAction()">بازی بعدی ◀</button>
         <button onclick="openClubModal()">باشگاه</button>
       </div>
@@ -708,7 +754,15 @@
     <div class="topbar-strip">
       <div>بودجه: <span class="strip-gold" id="hdrBudget">۰ تومان</span></div>
       <div>هفته: <span class="strip-val" id="hdrWeek">۱</span></div>
-      <div>ذخیره: <span class="strip-val" id="hdrSaveStatus">آماده</span></div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <svg class="svg-ico" style="color:var(--gold);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        <span>ذخیره:</span>
+        <span class="strip-val" id="hdrSaveStatus">آماده</span>
+      </div>
     </div>
   </header>
 
@@ -847,7 +901,7 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       const btn = document.getElementById("btnInstallApp");
-      if (btn) btn.style.display = "inline-block";
+      if (btn) btn.style.display = "inline-flex";
     });
 
     window.addEventListener("appinstalled", () => {
@@ -871,16 +925,28 @@
       }
     }
 
+    function saveIconSvg(color = "currentColor") {
+      return `<svg class="svg-ico" style="color:${color};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>`;
+    }
+
     /* =====================================================================
        CORE DATA & HELPERS
        ===================================================================== */
-    const STORAGE_KEY = "PFM_ARIANA_COMPLETE_V7";
+    const STORAGE_KEY = "PFM_ARIANA_COMPLETE_V8";
     const FA_DIGITS = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
     const MARKET_REFRESH_MS = 5 * 60 * 1000;
 
     function toFa(num) {
       if (num === null || num === undefined) return "";
       return String(num).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+    }
+
+    function fmtNum(num) {
+      return toFa(Math.round(Number(num) || 0).toLocaleString("en-US"));
     }
 
     function fmtToman(amount) {
@@ -905,6 +971,39 @@
 
     function getUpgradeCost(level) {
       return Math.max(800_000_000, level * 1_600_000_000);
+    }
+
+    function getSupporterCount(club) {
+      if (!club) return 0;
+      const base = 18_500;
+      const popPart = Math.max(0, Number(club.fanPop || 50)) * 2_450;
+      const repPart = Math.max(0, Number(club.rep || 35)) * 1_800;
+      const facPart = ((club.facilities?.stadium || 1) - 1) * 14_000 + ((club.facilities?.academy || 1) - 1) * 6_500;
+      return Math.round(base + popPart + repPart + facPart);
+    }
+
+    function getTicketPriceForClub(club) {
+      if (!club) return 65_000;
+      return club.leagueId === "pgpl" ? 250_000 : club.leagueId === "azadegan" ? 120_000 : 65_000;
+    }
+
+    function recordFinanceEntry(clubId, type, category, title, amount, meta = {}) {
+      if (!game) return;
+      if (!game.financeLedger) game.financeLedger = [];
+      const val = Math.max(0, Math.round(Number(amount) || 0));
+      if (val <= 0) return;
+      game.financeLedger.unshift({
+        id: uid("fin"),
+        clubId,
+        season: game.season,
+        week: game.week,
+        type, // "income" | "expense"
+        category,
+        title,
+        amount: val,
+        ...meta
+      });
+      if (game.financeLedger.length > 120) game.financeLedger.length = 120;
     }
 
     function getMarketTierBadge(ovr) {
@@ -1275,7 +1374,7 @@
       else if (preset === "tractor") { startLeagueId = "pgpl"; startBudget = 85_000_000_000; startBaseOvr = 76; startRep = 82; }
 
       const state = {
-        version: 7,
+        version: 8,
         season: 1,
         week: 1,
         coachName,
@@ -1286,6 +1385,7 @@
         scoutsFound: [],
         marketLastRefresh: Date.now(),
         trophies: [],
+        financeLedger: [],
         leagues: {},
         cup: null,
         news: [],
@@ -1539,6 +1639,8 @@
       tickAccum: 0,
       homeId: null,
       awayId: null,
+      homeFansCount: 0,
+      awayFansCount: 0,
       homeGoals: 0,
       awayGoals: 0,
       possHome: 50,
@@ -1561,9 +1663,26 @@
       rafId: null,
       lastFrameTime: 0,
 
+      computeAttendance(homeId, awayId) {
+        const hClub = game.clubs[homeId];
+        const aClub = game.clubs[awayId];
+        const cap = Math.max(1500, Number(hClub?.stadiumCap || 6000));
+        const hRate = Math.min(0.88, Math.max(0.25, ((hClub?.fanPop || 50) / 100) * (0.65 + (hClub?.facilities?.stadium || 1) * 0.08)));
+        const aRate = Math.min(0.18, Math.max(0.03, ((aClub?.fanPop || 45) / 100) * 0.16));
+        let homeFans = Math.round(cap * hRate);
+        let awayFans = Math.round(cap * aRate);
+        if (homeFans + awayFans > cap) {
+          homeFans = Math.max(1, cap - awayFans);
+        }
+        return { homeFans, awayFans, total: homeFans + awayFans, cap };
+      },
+
       prepare(homeId, awayId) {
         this.homeId = homeId;
         this.awayId = awayId;
+        const att = this.computeAttendance(homeId, awayId);
+        this.homeFansCount = att.homeFans;
+        this.awayFansCount = att.awayFans;
         this.minute = 1;
         this.tickAccum = 0;
         this.homeGoals = 0;
@@ -1587,7 +1706,7 @@
         this.speed = 1;
         this.goalBannerTimer = 0;
         this.buildTokens();
-        this.addEvent(1, `سوت آغاز بازی: میزبان «${game.clubs[homeId].name}» مقابل مهمان «${game.clubs[awayId].name}».`, false);
+        this.addEvent(1, `سوت آغاز بازی در «${game.clubs[homeId].stadiumName}»: ${game.clubs[homeId].name} (${fmtNum(att.homeFans)} تماشاگر) مقابل ${game.clubs[awayId].name} (${fmtNum(att.awayFans)} مهمان).`, false);
         SoundFX.whistle();
         this.startLoop();
       },
@@ -1867,7 +1986,6 @@
 
         const r = Math.random();
 
-        // 1. Penalty Kick from the Penalty Spot
         if (r < 0.032) {
           if (attackIsHome) this.foulsAway += 1; else this.foulsHome += 1;
           const penSpotX = attackIsHome ? 0.885 : 0.115;
@@ -1891,7 +2009,6 @@
             this.addEvent(min, `❌ پنالتی از دست رفت! دروازه‌بان ${defClub.name} جهت ضربه ${actor.name} را تشخیص داد و توپ را مهار کرد.`, false);
           }
         }
-        // 2. Foul & Free-Kick Execution with Exact Pitch Marker
         else if (r < 0.115) {
           const foulIsByHome = !attackIsHome;
           if (foulIsByHome) this.foulsHome += 1; else this.foulsAway += 1;
@@ -1926,7 +2043,6 @@
             this.addEvent(min, `ضربه ایستگاهی ${actor.name} (${attClub.name}) با مشت دروازه‌بان برگشت داده شد.`, false);
           }
         }
-        // 3. Open Play Shot / Goal Driven by OVR
         else if (r < 0.25) {
           if (attackIsHome) this.shotsHome += 1; else this.shotsAway += 1;
           const onTargetChance = Math.min(0.75, Math.max(0.38, 0.48 + ((actor.ovr || 65) - 65) * 0.006));
@@ -1946,7 +2062,6 @@
             this.addEvent(min, `ضربه ${actor.name} (${attClub.name}) از کنار دروازه ${defClub.name} به بیرون رفت.`, false);
           }
         }
-        // 4. Tactical Build-up & Passing Detail
         else if (r < 0.34) {
           this.addEvent(min, `حرکت ترکیبی و پاس‌های کوتاه «${attClub.name}» برای نفوذ به قلب دفاع ${defClub.name}.`, false);
         }
@@ -2130,10 +2245,20 @@
 
         const won = (this.homeId === uId && this.homeGoals > this.awayGoals) || (this.awayId === uId && this.awayGoals > this.homeGoals);
         const draw = this.homeGoals === this.awayGoals;
-        const attRate = Math.min(1, (uClub.fanPop / 100) * (0.6 + uClub.facilities.stadium * 0.1));
-        const attendees = Math.round(uClub.stadiumCap * attRate);
-        const ticketRev = attendees * (uClub.leagueId === "pgpl" ? 250_000 : uClub.leagueId === "azadegan" ? 120_000 : 65_000);
+        const isUserHome = this.homeId === uId;
+        const attInfo = this.computeAttendance(this.homeId, this.awayId);
+        const ticketsSold = isUserHome ? attInfo.homeFans : Math.round(attInfo.awayFans * 1.4 + 350);
+        const ticketPrice = getTicketPriceForClub(uClub);
+        const ticketRev = ticketsSold * ticketPrice;
         uClub.budget += ticketRev;
+        recordFinanceEntry(
+          uId,
+          "income",
+          "بلیط‌فروشی",
+          `فروش ${fmtNum(ticketsSold)} بلیط (${isUserHome ? "بازی خانگی" : "سهم مهمان"})`,
+          ticketRev,
+          { ticketsSold, ticketPrice, venue: isUserHome ? "home" : "away" }
+        );
 
         if (won) {
           uClub.fanPop = Math.min(100, uClub.fanPop + 3);
@@ -2164,9 +2289,12 @@
         const sp = SPONSORS.find(s => s.id === uClub.sponsorId);
         const spInc = sp ? sp.weekly : 12_000_000;
         uClub.budget += (spInc - weeklyWages);
+        recordFinanceEntry(uId, "income", "اسپانسر", `درآمد هفتگی اسپانسر ${sp ? sp.name : "باشگاه"}`, spInc);
+        recordFinanceEntry(uId, "expense", "دستمزد", "حقوق و دستمزد هفتگی بازیکنان", weeklyWages);
 
         if (won && sp && sp.winBonus) {
           uClub.budget += sp.winBonus;
+          recordFinanceEntry(uId, "income", "پاداش برد", `پاداش پیروزی از اسپانسر ${sp.name}`, sp.winBonus);
           this.addEvent(90, `💼 پاداش برد از اسپانسر «${sp.name}»: ${fmtToman(sp.winBonus)} به بودجه واریز شد.`, false);
         }
 
@@ -2175,14 +2303,15 @@
           p.fitness = Math.max(65, Math.min(100, p.fitness - randInt(2, 6) + 3));
         });
 
+        // Clean sheets belong strictly to goalkeepers (GK)
         if (this.awayGoals === 0) {
           Object.values(game.players)
-            .filter(p => p.clubId === this.homeId && (p.pos === "GK" || p.pos === "DEF"))
+            .filter(p => p.clubId === this.homeId && p.pos === "GK")
             .forEach(p => { p.stats.cleanSheets = (p.stats.cleanSheets || 0) + 1; });
         }
         if (this.homeGoals === 0) {
           Object.values(game.players)
-            .filter(p => p.clubId === this.awayId && (p.pos === "GK" || p.pos === "DEF"))
+            .filter(p => p.clubId === this.awayId && p.pos === "GK")
             .forEach(p => { p.stats.cleanSheets = (p.stats.cleanSheets || 0) + 1; });
         }
 
@@ -2199,11 +2328,16 @@
       renderUI() {
         const container = document.getElementById("matchLivePanel");
         if (!container) return;
-        const hName = this.homeId ? game.clubs[this.homeId]?.name : "میزبان";
-        const aName = this.awayId ? game.clubs[this.awayId]?.name : "مهمان";
+        const hClub = this.homeId ? game.clubs[this.homeId] : null;
+        const aClub = this.awayId ? game.clubs[this.awayId] : null;
+        const hName = hClub?.name || "میزبان";
+        const aName = aClub?.name || "مهمان";
         const uClub = game.clubs[game.userClubId];
         const activeSponsor = SPONSORS.find(s => s.id === uClub.sponsorId) || SPONSORS[0];
         const benchPlayers = uClub.benchIds.map(id => game.players[id]).filter(Boolean);
+        const att = (this.homeId && this.awayId) ? this.computeAttendance(this.homeId, this.awayId) : { homeFans: 0, awayFans: 0, total: 0 };
+        const hFans = this.active || this.homeFansCount > 0 ? this.homeFansCount : att.homeFans;
+        const aFans = this.active || this.awayFansCount > 0 ? this.awayFansCount : att.awayFans;
 
         container.innerHTML = `
           <div class="scoreboard">
@@ -2223,8 +2357,9 @@
             </div>
             <div class="score-main">
               <div class="team-name-box">
-                <span class="team-role-tag">میزبان</span>
+                <span class="team-role-tag">میزبان (${hClub?.stadiumName || "ورزشگاه"})</span>
                 ${hName}
+                <span class="team-att-tag">تماشاگر میزبان: ${fmtNum(hFans)} نفر</span>
               </div>
               <div class="score-box-pair">
                 <span>${toFa(this.homeGoals)}</span>
@@ -2234,6 +2369,17 @@
               <div class="team-name-box away">
                 <span class="team-role-tag">مهمان</span>
                 ${aName}
+                <span class="team-att-tag">تماشاگر مهمان: ${fmtNum(aFans)} نفر</span>
+              </div>
+            </div>
+            <div class="crowd-strip">
+              <div class="crowd-box">
+                <span>هواداران ${hName} (میزبان)</span>
+                <strong style="color:var(--gold);">${fmtNum(hFans)} نفر</strong>
+              </div>
+              <div class="crowd-box">
+                <span>هواداران ${aName} (مهمان)</span>
+                <strong style="color:var(--gold);">${fmtNum(aFans)} نفر</strong>
               </div>
             </div>
             <div class="controls-row">
@@ -2342,6 +2488,7 @@
           clubObj.budget += reward.prize;
           clubObj.rep = Math.min(99, clubObj.rep + (4 - posRank) * 2);
           if (entry.clubId === uId) {
+            recordFinanceEntry(uId, "income", "جایزه فصل", `${reward.cupTitle} (مقام ${toFa(posRank)})`, reward.prize);
             game.trophies.unshift({
               id: uid("tr"),
               season: game.season,
@@ -2493,8 +2640,8 @@
         ],
         more: [
           { id: "table", label: "جدول لیگ‌ها" },
-          { id: "cup", label: "جام حذفی" },
           { id: "finances", label: "امور مالی و اسپانسر" },
+          { id: "cup", label: "جام حذفی" },
           { id: "history", label: "کاپ‌ها و رکوردها" },
           { id: "settings", label: "ذخیره و تنظیمات" }
         ]
@@ -2588,15 +2735,20 @@
         const next = findNextUserFixture();
         const oppName = next ? game.clubs[next.fixture.homeId === game.userClubId ? next.fixture.awayId : next.fixture.homeId]?.name : "پایان فصل";
         const weeklyWages = roster.reduce((s, p) => s + p.weeklyWage, 0);
+        const supportersTotal = getSupporterCount(uClub);
 
         view.innerHTML = `
           <div class="grid-3" style="margin-bottom:10px;">
             <div class="kpi-box"><div class="kpi-label">رتبه در ${lg.name}</div><div class="kpi-value">${toFa(rank)} از ${toFa(sorted.length)}</div></div>
-            <div class="kpi-box"><div class="kpi-label">محبوبیت هواداران</div><div class="kpi-value">${toFa(uClub.fanPop)}%</div></div>
+            <div class="kpi-box">
+              <div class="kpi-label">محبوبیت هواداران</div>
+              <div class="kpi-value">${toFa(uClub.fanPop)}%</div>
+              <div class="kpi-sub">تعداد هواداران: ${fmtNum(supportersTotal)} نفر</div>
+            </div>
             <div class="kpi-box"><div class="kpi-label">اعتبار باشگاه</div><div class="kpi-value">${toFa(uClub.rep)} / ۱۰۰</div></div>
             <div class="kpi-box"><div class="kpi-label">بودجه باشگاه</div><div class="kpi-value" style="color:var(--gold);">${fmtToman(uClub.budget)}</div></div>
             <div class="kpi-box"><div class="kpi-label">دستمزد هفتگی</div><div class="kpi-value">${fmtToman(weeklyWages)}</div></div>
-            <div class="kpi-box"><div class="kpi-label">ظرفیت ${uClub.stadiumName}</div><div class="kpi-value">${toFa(uClub.stadiumCap)} نفر</div></div>
+            <div class="kpi-box"><div class="kpi-label">ظرفیت ${uClub.stadiumName}</div><div class="kpi-value">${fmtNum(uClub.stadiumCap)} نفر</div></div>
           </div>
 
           <div class="card">
@@ -2618,6 +2770,15 @@
               </div>
             `).join("")}
           </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:6px;">پیشنهادات توسعه بازی (اختیاری)</div>
+            <div style="font-size:12px; color:var(--text-muted); line-height:1.7;">
+              • دربی‌های پایتخت و بازی‌های حساس با جو تماشاگران بیشتر و پاداش ویژه<br/>
+              • فرم هفتگی بازیکنان و اخطار/محرومیت کارت‌ها در بازی‌های لیگ<br/>
+              • گزینه‌های قرضی کردن بازیکن برای تیم‌های جوان یا پرکردن پست‌های خالی
+            </div>
+          </div>
         `;
       } else if (activeMainTab === "dashboard" && sub === "facilities") {
         view.innerHTML = `
@@ -2626,7 +2787,7 @@
             <div class="grid-2">
               <div class="kpi-box">
                 <div style="font-weight:800;">${uClub.stadiumName} (سطح ${toFa(uClub.facilities.stadium)})</div>
-                <div style="font-size:12px; color:var(--text-muted); margin:4px 0;">ظرفیت: ${toFa(uClub.stadiumCap)} نفر</div>
+                <div style="font-size:12px; color:var(--text-muted); margin:4px 0;">ظرفیت: ${fmtNum(uClub.stadiumCap)} نفر</div>
                 <button class="primary" onclick="upgradeFac('stadium')">ارتقا (${fmtToman(getUpgradeCost(uClub.facilities.stadium))})</button>
               </div>
               <div class="kpi-box">
@@ -2748,6 +2909,9 @@
           if (next) {
             LiveMatch.homeId = next.fixture.homeId;
             LiveMatch.awayId = next.fixture.awayId;
+            const att = LiveMatch.computeAttendance(next.fixture.homeId, next.fixture.awayId);
+            LiveMatch.homeFansCount = att.homeFans;
+            LiveMatch.awayFansCount = att.awayFans;
             LiveMatch.buildTokens();
           }
         }
@@ -2836,7 +3000,7 @@
           .sort((a, b) => (b.stats?.assists || 0) - (a.stats?.assists || 0) || b.ovr - a.ovr)
           .slice(0, 10);
         const topCleanSheets = [...leaguePlayers]
-          .filter(p => (p.pos === "GK" || p.pos === "DEF") && (p.stats?.cleanSheets || 0) > 0)
+          .filter(p => p.pos === "GK" && (p.stats?.cleanSheets || 0) > 0)
           .sort((a, b) => (b.stats?.cleanSheets || 0) - (a.stats?.cleanSheets || 0) || b.ovr - a.ovr)
           .slice(0, 10);
 
@@ -2886,35 +3050,111 @@
             </div>
 
             <div class="card">
-              <div class="card-title" style="margin-bottom:8px;">🧤 آمار کلین‌شیت لیگ</div>
+              <div class="card-title" style="margin-bottom:8px;">🧤 آمار کلین‌شیت دروازه‌بان‌ها</div>
               ${topCleanSheets.length ? topCleanSheets.map((p, idx) => `
                 <div class="event-item" style="margin-bottom:6px; display:flex; justify-content:space-between;">
-                  <span>${toFa(idx + 1)}. <strong>${p.name}</strong> (${posFa(p.pos)}) <span style="font-size:11px; color:var(--text-muted);">(${game.clubs[p.clubId]?.name})</span></span>
+                  <span>${toFa(idx + 1)}. <strong>${p.name}</strong> (دروازه‌بان) <span style="font-size:11px; color:var(--text-muted);">(${game.clubs[p.clubId]?.name})</span></span>
                   <strong style="color:var(--gold);">${toFa(p.stats.cleanSheets)} کلین‌شیت</strong>
                 </div>
-              `).join("") : "<div style='font-size:12px; color:var(--text-muted);'>هنوز کلین‌شیتی ثبت نشده است.</div>"}
+              `).join("") : "<div style='font-size:12px; color:var(--text-muted);'>هنوز کلین‌شیتی برای دروازه‌بان‌ها ثبت نشده است.</div>"}
             </div>
-          </div>
-        `;
-      } else if (activeMainTab === "more" && sub === "cup") {
-        const cup = game.cup;
-        view.innerHTML = `
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">${cup.name} (${cup.roundName})</div>
-              <button class="primary" onclick="simCupRound()">شبیه‌سازی مرحله حذفی</button>
-            </div>
-            ${cup.ties.map(t => `
-              <div class="event-item" style="margin-bottom:6px;">
-                ${game.clubs[t.homeId]?.name} vs ${game.clubs[t.awayId]?.name}
-                ${t.played ? ` — برنده: <strong>${game.clubs[t.winnerId]?.name}</strong>` : ""}
-              </div>
-            `).join("")}
           </div>
         `;
       } else if (activeMainTab === "more" && sub === "finances") {
         const activeSp = SPONSORS.find(s => s.id === uClub.sponsorId);
+        const ledger = (game.financeLedger || []).filter(e => e.clubId === game.userClubId);
+        const totalIncome = ledger.filter(e => e.type === "income").reduce((s, e) => s + e.amount, 0);
+        const totalExpense = ledger.filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0);
+        const totalTicketsSold = ledger
+          .filter(e => e.type === "income" && e.ticketsSold)
+          .reduce((s, e) => s + Number(e.ticketsSold || 0), 0);
+        const ticketIncome = ledger
+          .filter(e => e.type === "income" && e.category === "بلیط‌فروشی")
+          .reduce((s, e) => s + e.amount, 0);
+        const sponsorIncome = ledger
+          .filter(e => e.type === "income" && (e.category === "اسپانسر" || e.category === "پاداش برد"))
+          .reduce((s, e) => s + e.amount, 0);
+        const prizeIncome = ledger
+          .filter(e => e.type === "income" && (e.category === "جایزه فصل" || e.category === "فروش بازیکن"))
+          .reduce((s, e) => s + e.amount, 0);
+        const wagesExpense = ledger
+          .filter(e => e.type === "expense" && e.category === "دستمزد")
+          .reduce((s, e) => s + e.amount, 0);
+        const otherExpense = ledger
+          .filter(e => e.type === "expense" && e.category !== "دستمزد")
+          .reduce((s, e) => s + e.amount, 0);
+
         view.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">💰 مدیریت مالی، درآمد و هزینه‌های ${uClub.name}</div>
+              <span class="pill pill-gold">بودجه فعلی: ${fmtToman(uClub.budget)}</span>
+            </div>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <div class="kpi-box">
+                <div class="kpi-label">مجموع درآمد ثبت‌شده</div>
+                <div class="kpi-value" style="color:#4ade80;">+${fmtToman(totalIncome)}</div>
+                <div class="kpi-sub">بلیط فروخته شده: ${fmtNum(totalTicketsSold)} بلیط</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">مجموع هزینه‌های ثبت‌شده</div>
+                <div class="kpi-value" style="color:#f87171;">-${fmtToman(totalExpense)}</div>
+                <div class="kpi-sub">دستمزد هفتگی فعلی: ${fmtToman(roster.reduce((s, p) => s + p.weeklyWage, 0))}</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">تراز خالص ثبت‌شده</div>
+                <div class="kpi-value" style="color:var(--gold);">${fmtToman(totalIncome - totalExpense)}</div>
+                <div class="kpi-sub">قیمت بلیط: ${fmtToman(getTicketPriceForClub(uClub))}</div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div class="kpi-box">
+                <div style="font-weight:900; color:#4ade80; margin-bottom:6px;">جزئیات درآمدها</div>
+                <div style="font-size:12px; display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span>درآمد بلیط‌فروشی (${fmtNum(totalTicketsSold)} بلیط):</span>
+                  <strong>${fmtToman(ticketIncome)}</strong>
+                </div>
+                <div style="font-size:12px; display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span>درآمد اسپانسر و پاداش برد:</span>
+                  <strong>${fmtToman(sponsorIncome)}</strong>
+                </div>
+                <div style="font-size:12px; display:flex; justify-content:space-between;">
+                  <span>فروش بازیکن و جوایز فصل:</span>
+                  <strong>${fmtToman(prizeIncome)}</strong>
+                </div>
+              </div>
+
+              <div class="kpi-box">
+                <div style="font-weight:900; color:#f87171; margin-bottom:6px;">جزئیات هزینه‌ها</div>
+                <div style="font-size:12px; display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span>پرداخت دستمزد بازیکنان:</span>
+                  <strong>${fmtToman(wagesExpense)}</strong>
+                </div>
+                <div style="font-size:12px; display:flex; justify-content:space-between;">
+                  <span>خرید بازیکن و ارتقای امکانات:</span>
+                  <strong>${fmtToman(otherExpense)}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:800; color:var(--gold); margin-bottom:6px;">دفتر ریز تراکنش‌های درآمد و هزینه</div>
+            <div class="event-feed" style="max-height:200px;">
+              ${ledger.length ? ledger.map(item => `
+                <div class="event-item ${item.type === "income" ? "gold-ev" : ""}" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div>
+                    <span class="pill ${item.type === "income" ? "pill-ok" : "pill-bad"}">${item.category}</span>
+                    <strong style="margin-right:4px;">${item.title}</strong>
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">فصل ${toFa(item.season)} • هفته ${toFa(item.week)}</div>
+                  </div>
+                  <strong style="color:${item.type === "income" ? "#4ade80" : "#f87171"}; white-space:nowrap;">
+                    ${item.type === "income" ? "+" : "-"}${fmtToman(item.amount)}
+                  </strong>
+                </div>
+              `).join("") : "<div style='font-size:12px; color:var(--text-muted);'>با انجام مسابقه، خرید/فروش یا ارتقا، جزئیات درآمد و هزینه اینجا نمایش داده می‌شود.</div>"}
+            </div>
+          </div>
+
           <div class="card">
             <div class="card-head">
               <div class="card-title">💼 قرارداد اسپانسر رسمی ${uClub.name}</div>
@@ -2943,6 +3183,22 @@
                 </div>
               `;
             }).join("")}
+          </div>
+        `;
+      } else if (activeMainTab === "more" && sub === "cup") {
+        const cup = game.cup;
+        view.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">${cup.name} (${cup.roundName})</div>
+              <button class="primary" onclick="simCupRound()">شبیه‌سازی مرحله حذفی</button>
+            </div>
+            ${cup.ties.map(t => `
+              <div class="event-item" style="margin-bottom:6px;">
+                ${game.clubs[t.homeId]?.name} vs ${game.clubs[t.awayId]?.name}
+                ${t.played ? ` — برنده: <strong>${game.clubs[t.winnerId]?.name}</strong>` : ""}
+              </div>
+            `).join("")}
           </div>
         `;
       } else if (activeMainTab === "more" && sub === "history") {
@@ -2993,8 +3249,8 @@
             <div class="card-title" style="margin-bottom:10px;">ذخیره‌سازی، نصب اپ، پشتیبان JSON و صدا</div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
               <button class="gold" onclick="triggerInstallPrompt()">نصب روی گوشی (بدون نوار آدرس)</button>
-              <button class="primary" onclick="saveGame('ذخیره دستی'); showToast('ذخیره شد');">ذخیره دستی</button>
-              <button onclick="exportSave()">خروجی پشتیبان JSON</button>
+              <button class="primary" onclick="saveGame('ذخیره دستی'); showToast('ذخیره شد');">${saveIconSvg("#ffffff")}<span>ذخیره دستی</span></button>
+              <button onclick="exportSave()">${saveIconSvg("var(--gold)")}<span>خروجی پشتیبان JSON</span></button>
               <button onclick="toggleMute()">${SoundFX.muted ? "وصل صدا 🔊" : "بی‌صدا 🔇"}</button>
             </div>
             <div class="field-row">
@@ -3074,6 +3330,7 @@
       }
       const payout = Math.round(p.marketValue * 0.75);
       uClub.budget += payout;
+      recordFinanceEntry(game.userClubId, "income", "فروش بازیکن", `واگذاری قرارداد ${p.name}`, payout);
       uClub.startingIds = uClub.startingIds.filter(id => id !== playerId);
       uClub.benchIds = uClub.benchIds.filter(id => id !== playerId);
       p.clubId = null;
@@ -3168,8 +3425,15 @@
         return;
       }
       uClub.budget -= cost;
+      const facNames = { stadium: "ارتقای ورزشگاه", training: "ارتقای زمین تمرین", academy: "ارتقای آکادمی جوانان" };
+      recordFinanceEntry(game.userClubId, "expense", "امکانات", facNames[key] || "ارتقای امکانات", cost);
       uClub.facilities[key] += 1;
-      if (key === "stadium") uClub.stadiumCap += 4000;
+      if (key === "stadium") {
+        uClub.stadiumCap += 4000;
+        uClub.fanPop = Math.min(100, uClub.fanPop + 2);
+      } else if (key === "academy") {
+        uClub.fanPop = Math.min(100, uClub.fanPop + 1);
+      }
       saveGame("ارتقا");
       renderHeader();
       renderCurrentView();
@@ -3190,6 +3454,7 @@
         return;
       }
       uClub.budget -= p.marketValue;
+      recordFinanceEntry(game.userClubId, "expense", "خرید بازیکن", `جذب ${p.name} (${posFa(p.pos)})`, p.marketValue);
       p.clubId = game.userClubId;
       p.shirt = nextAvailableShirt(game.userClubId, game, p.shirt);
       if (!uClub.benchIds.includes(p.id)) uClub.benchIds.push(p.id);
@@ -3246,6 +3511,7 @@
       if (!sp) return;
       uClub.sponsorId = sp.id;
       uClub.budget += sp.bonus;
+      recordFinanceEntry(game.userClubId, "income", "اسپانسر", `پاداش امضای قرارداد با ${sp.name}`, sp.bonus);
       saveGame("اسپانسر");
       renderHeader();
       renderCurrentView();
@@ -3304,6 +3570,7 @@
         if (!parsed.clubs || !parsed.players || !parsed.leagues) throw new Error("Invalid");
         game = parsed;
         if (!Array.isArray(game.trophies)) game.trophies = [];
+        if (!Array.isArray(game.financeLedger)) game.financeLedger = [];
         if (!game.marketLastRefresh) game.marketLastRefresh = Date.now();
         if (game.themeId) applyTheme(game.themeId, false);
         saveGame("بازیابی");
@@ -3345,6 +3612,7 @@
       if (existing) {
         game = existing;
         if (!Array.isArray(game.trophies)) game.trophies = [];
+        if (!Array.isArray(game.financeLedger)) game.financeLedger = [];
         if (!game.marketLastRefresh) game.marketLastRefresh = Date.now();
       } else {
         game = buildInitialWorld({
