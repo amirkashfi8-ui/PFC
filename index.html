@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -14,16 +15,18 @@
   <style>
     :root {
       --bg-main: #09090c;
-      --bg-surface: #121218;
-      --bg-card: #181820;
-      --bg-card-2: #1f1f29;
+      --bg-surface: #111116;
+      --bg-card: #17151b;
+      --bg-card-2: #201d26;
       --red-primary: #c8102e;
       --red-bright: #e11d48;
+      --red-dark: #5c0816;
       --gold: #eab308;
-      --gold-soft: rgba(234, 179, 8, 0.14);
-      --text-main: #f5f5f7;
+      --gold-soft: rgba(234, 179, 8, 0.16);
+      --text-main: #f8fafc;
       --text-muted: #a1a1aa;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(225, 29, 72, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.09);
       --nav-h: 68px;
     }
 
@@ -37,7 +40,8 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: var(--bg-main);
+      background: radial-gradient(circle at top center, #1c080d 0%, #09090c 42%);
+      background-color: var(--bg-main);
       color: var(--text-main);
       font-family: Tahoma, "Vazirmatn", "Segoe UI", system-ui, sans-serif;
       direction: rtl;
@@ -55,12 +59,12 @@
 
     button {
       cursor: pointer;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       background: var(--bg-card-2);
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 8px 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
@@ -70,35 +74,39 @@
 
     button.primary {
       background: linear-gradient(135deg, var(--red-primary), var(--red-bright));
-      border-color: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.22);
       color: #fff;
+      box-shadow: 0 4px 14px rgba(200, 16, 46, 0.35);
     }
 
     button.gold {
-      background: linear-gradient(135deg, #a16207, var(--gold));
-      color: #111;
-      border-color: rgba(255, 255, 255, 0.2);
+      background: linear-gradient(135deg, #b45309, var(--gold));
+      color: #09090c;
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.28);
     }
 
     button.danger {
-      background: rgba(220, 38, 38, 0.18);
-      border-color: rgba(248, 113, 113, 0.35);
-      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.24);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
     }
 
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
+    /* Sticky Top Bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(12, 12, 16, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(28, 7, 13, 0.98), rgba(9, 9, 12, 0.97));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(225, 29, 72, 0.45);
       padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
     }
 
     .topbar-row {
@@ -116,31 +124,34 @@
     }
 
     .club-crest {
-      width: 40px;
-      height: 44px;
+      width: 42px;
+      height: 46px;
       flex-shrink: 0;
+      filter: drop-shadow(0 2px 8px rgba(225, 29, 72, 0.45));
     }
 
     .club-title {
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 6px;
+      letter-spacing: -0.2px;
     }
 
     .badge-red {
-      background: var(--red-primary);
+      background: linear-gradient(135deg, var(--red-primary), var(--red-bright));
       color: #fff;
       font-size: 10px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-weight: 700;
+      font-weight: 900;
+      border: 1px solid rgba(234, 179, 8, 0.45);
     }
 
     .club-sub {
       font-size: 11px;
-      color: var(--text-muted);
+      color: #d4d4d8;
       margin-top: 2px;
     }
 
@@ -151,17 +162,18 @@
       gap: 8px;
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 11px;
       color: var(--text-muted);
       flex-wrap: wrap;
     }
 
-    .strip-val { color: var(--text-main); font-weight: 700; }
-    .strip-gold { color: var(--gold); font-weight: 700; }
+    .strip-val { color: var(--text-main); font-weight: 800; }
+    .strip-gold { color: var(--gold); font-weight: 900; }
 
+    /* Main Scrollable Viewport */
     .main-wrap {
-      padding: 12px 12px calc(var(--nav-h) + 60px) 12px;
+      padding: 12px 12px calc(var(--nav-h) + 62px) 12px;
       max-width: 1120px;
       margin: 0 auto;
     }
@@ -179,17 +191,18 @@
 
     .subnav-btn {
       white-space: nowrap;
-      padding: 7px 12px;
+      padding: 7px 13px;
       font-size: 12px;
       border-radius: 999px;
       background: var(--bg-card);
       color: var(--text-muted);
+      border: 1px solid var(--border-soft);
     }
 
     .subnav-btn.active {
-      background: var(--red-primary);
+      background: linear-gradient(135deg, var(--red-primary), var(--red-bright));
       color: #fff;
-      border-color: var(--red-bright);
+      border-color: var(--gold);
     }
 
     .grid-2 {
@@ -205,11 +218,12 @@
     }
 
     .card {
-      background: var(--bg-card);
+      background: linear-gradient(165deg, #1b151a, #121218);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
 
     .card-head {
@@ -223,31 +237,32 @@
 
     .card-title {
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 6px;
+      color: #fff;
     }
 
     .kpi-box {
       background: var(--bg-card-2);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
       padding: 10px;
     }
 
     .kpi-label { font-size: 11px; color: var(--text-muted); }
-    .kpi-value { font-size: 15px; font-weight: 800; margin-top: 4px; }
+    .kpi-value { font-size: 15px; font-weight: 900; margin-top: 4px; }
 
     .pos-group-title {
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--gold);
-      background: rgba(234, 179, 8, 0.09);
-      border: 1px solid rgba(234, 179, 8, 0.22);
-      padding: 6px 10px;
-      border-radius: 8px;
-      margin: 10px 0 6px 0;
+      background: linear-gradient(90deg, rgba(200, 16, 46, 0.24), rgba(234, 179, 8, 0.12));
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      padding: 7px 10px;
+      border-radius: 9px;
+      margin: 12px 0 6px 0;
       display: flex;
       justify-content: space-between;
     }
@@ -256,7 +271,7 @@
       width: 100%;
       overflow-x: auto;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
     }
 
     table {
@@ -274,22 +289,24 @@
     }
 
     th {
-      background: #14141b;
-      color: var(--text-muted);
-      font-weight: 700;
+      background: #141218;
+      color: var(--gold);
+      font-weight: 800;
     }
 
     tr.highlight-club {
-      background: rgba(200, 16, 46, 0.18);
-      font-weight: 700;
+      background: rgba(200, 16, 46, 0.24);
+      font-weight: 800;
     }
 
+    /* Bold Scoreboard & 2D Pitch */
     .scoreboard {
-      background: linear-gradient(145deg, #1a0c10, #14141c);
-      border: 1px solid rgba(225, 29, 72, 0.35);
+      background: linear-gradient(145deg, #320912, #15131c 56%, #0b0b0f);
+      border: 1px solid rgba(225, 29, 72, 0.65);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
+      box-shadow: 0 10px 30px rgba(200, 16, 46, 0.28);
     }
 
     .score-main {
@@ -303,20 +320,30 @@
     .team-name-box {
       flex: 1;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
+    }
+
+    .team-role-tag {
+      display: block;
+      font-size: 10px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 2px;
     }
 
     .team-name-box.away { text-align: left; }
 
-    .score-num {
+    .score-box-pair {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #09090c;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(234, 179, 8, 0.45);
       font-size: 24px;
       font-weight: 900;
-      background: #0b0b0f;
-      padding: 6px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--gold);
-      direction: ltr;
     }
 
     .controls-row {
@@ -331,9 +358,10 @@
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(234, 179, 8, 0.35);
       background: #14532d;
       margin-bottom: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
     }
 
     canvas#pitchCanvas {
@@ -343,22 +371,41 @@
       aspect-ratio: 16 / 10;
     }
 
+    @keyframes pulseGoal {
+      0% { transform: scale(0.94); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
     .goal-banner {
       display: none;
       position: absolute;
-      inset: 12px;
-      background: rgba(15, 10, 14, 0.92);
+      inset: 10px;
+      background: radial-gradient(circle at center, rgba(168, 10, 38, 0.96), rgba(9, 9, 12, 0.96));
       border: 2px solid var(--gold);
       border-radius: 12px;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 12px;
-      z-index: 5;
+      padding: 14px;
+      z-index: 6;
+      box-shadow: 0 0 36px rgba(234, 179, 8, 0.45);
+      animation: pulseGoal 0.45s ease;
     }
 
     .goal-banner.show { display: flex; }
+
+    .setpiece-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: rgba(234, 179, 8, 0.22);
+      color: var(--gold);
+      border: 1px solid rgba(234, 179, 8, 0.55);
+    }
 
     .stats-strip {
       display: grid;
@@ -369,6 +416,7 @@
 
     .stat-pill {
       background: var(--bg-card-2);
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
       padding: 8px;
       text-align: center;
@@ -383,7 +431,7 @@
     }
 
     .event-feed {
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -401,17 +449,18 @@
 
     .event-item.gold-ev {
       border-right-color: var(--gold);
-      background: rgba(234, 179, 8, 0.12);
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.16), rgba(200, 16, 46, 0.14));
     }
 
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       height: var(--nav-h);
-      background: rgba(12, 12, 16, 0.97);
-      border-top: 1px solid var(--border);
+      background: rgba(11, 10, 14, 0.98);
+      border-top: 1px solid rgba(225, 29, 72, 0.4);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       z-index: 50;
@@ -433,14 +482,15 @@
 
     .nav-btn.active {
       color: #fff;
-      background: linear-gradient(to top, rgba(200, 16, 46, 0.25), transparent);
-      border-top: 2px solid var(--red-bright);
+      background: linear-gradient(to top, rgba(200, 16, 46, 0.32), transparent);
+      border-top: 2px solid var(--gold);
     }
 
+    /* Modals & Pills */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 80;
       display: none;
       align-items: center;
@@ -457,7 +507,7 @@
       max-height: 88vh;
       overflow-y: auto;
       background: var(--bg-surface);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(225, 29, 72, 0.45);
       border-radius: 16px;
       padding: 16px;
     }
@@ -467,29 +517,31 @@
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .pill-ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
-    .pill-bad { background: rgba(220, 38, 38, 0.22); color: #f87171; }
+    .pill-ok { background: rgba(22, 163, 74, 0.22); color: #4ade80; }
+    .pill-bad { background: rgba(220, 38, 38, 0.25); color: #f87171; }
     .pill-gold { background: var(--gold-soft); color: var(--gold); }
+    .pill-red { background: rgba(225, 29, 72, 0.24); color: #fda4af; }
 
     .toast {
       position: fixed;
       bottom: calc(var(--nav-h) + 12px);
       left: 50%;
       transform: translateX(-50%);
-      background: #1c1c26;
+      background: #1a1216;
       border: 1px solid var(--gold);
       color: #fff;
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: 10px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       z-index: 95;
       display: none;
       max-width: 92vw;
       text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
     }
 
     .toast.show { display: block; }
@@ -504,7 +556,7 @@
     .field-row input, .field-row select, textarea {
       width: 100%;
       background: var(--bg-card-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 13px;
@@ -513,6 +565,7 @@
   </style>
 </head>
 <body>
+  <!-- Sticky Top Header -->
   <header class="topbar">
     <div class="topbar-row">
       <div class="brand-box">
@@ -558,11 +611,13 @@
     </div>
   </header>
 
+  <!-- Main Scrollable Viewport -->
   <main class="main-wrap" id="mainWrap">
     <nav class="subnav" id="subnav"></nav>
     <section id="viewContainer"></section>
   </main>
 
+  <!-- Mobile Bottom Bar -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
       <span>🏠</span><span>داشبورد</span>
@@ -581,6 +636,7 @@
     </button>
   </nav>
 
+  <!-- Club Setup Modal -->
   <div class="modal-backdrop" id="clubModal">
     <div class="modal-box">
       <div class="card-head">
@@ -616,11 +672,21 @@
     </div>
   </div>
 
+  <!-- Season Trophy Award Modal -->
+  <div class="modal-backdrop" id="trophyModal">
+    <div class="modal-box" style="text-align:center; border-color:var(--gold);">
+      <div style="font-size:42px; margin-bottom:6px;" id="trophyModalIcon">🏆</div>
+      <div class="card-title" style="justify-content:center; font-size:17px; color:var(--gold);" id="trophyModalTitle">پایان فصل</div>
+      <p style="font-size:13px; line-height:1.7; color:#e4e4e7;" id="trophyModalDesc"></p>
+      <button class="gold" style="width:100%; margin-top:8px;" onclick="closeTrophyModal()">ادامه به فصل جدید</button>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <script>
     /* =====================================================================
-       PWA INSTALL SETUP
+       PWA INSTALL SETUP (STANDALONE MODE WITHOUT ADDRESS BAR)
        ===================================================================== */
     let deferredInstallPrompt = null;
 
@@ -707,9 +773,9 @@
     /* =====================================================================
        CORE DATA & HELPERS
        ===================================================================== */
-    const STORAGE_KEY = "PFM_ARIANA_CLEAN_V4";
+    const STORAGE_KEY = "PFM_ARIANA_FULL_V6";
     const FA_DIGITS = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
-    const POS_ORDER = { GK: 1, DEF: 2, MID: 3, FWD: 4 };
+    const MARKET_REFRESH_MS = 5 * 60 * 1000;
 
     function toFa(num) {
       if (num === null || num === undefined) return "";
@@ -740,13 +806,21 @@
       return Math.max(800_000_000, level * 1_600_000_000);
     }
 
+    function getMarketTierBadge(ovr) {
+      if (ovr >= 82) return { label: "سوپراستار", cls: "pill-gold" };
+      if (ovr >= 75) return { label: "ستاره", cls: "pill-red" };
+      if (ovr >= 66) return { label: "متوسط", cls: "pill-ok" };
+      return { label: "پایه", cls: "pill" };
+    }
+
     const IRANIAN_FIRST = ["آریا","کیان","پارسا","سامان","رادین","مهرداد","بهراد","سهیل","آرش","سینا","مانی","امیرعلی","دانیال","پویا","شایان","نیما","فرهاد","امید","حامد","کامیار"];
     const IRANIAN_LAST = ["کاشفی","رادمنش","پارسا","طهرانی","باقری","مرادی","کاظمی","رحیمی","کریمی","اکبری","محمدی","حسینی","صادقی","جعفری","زارعی","نصیری","فرهادی","نیکنام","بهرامی","سعیدی"];
     const FOREIGN_PLAYERS = [
-      { name: "لوکاس سیلوا", nat: "برزیل", pos: "MID", ovr: 74, pot: 79 },
-      { name: "ماتیو کوواچ", nat: "کرواسی", pos: "FWD", ovr: 75, pot: 80 },
-      { name: "یوسف دیالو", nat: "سنگال", pos: "DEF", ovr: 73, pot: 78 },
-      { name: "تاریک منصور", nat: "عراق", pos: "MID", ovr: 72, pot: 77 }
+      { name: "لوکاس سیلوا", nat: "برزیل", pos: "MID", ovr: 76, pot: 81 },
+      { name: "ماتیو کوواچ", nat: "کرواسی", pos: "FWD", ovr: 79, pot: 84 },
+      { name: "یوسف دیالو", nat: "سنگال", pos: "DEF", ovr: 74, pot: 79 },
+      { name: "تاریک منصور", nat: "عراق", pos: "MID", ovr: 73, pot: 78 },
+      { name: "آندره گومز", nat: "پرتغال", pos: "FWD", ovr: 83, pot: 87 }
     ];
     const PROVINCES = ["تهران","خراسان رضوی","اصفهان","آذربایجان شرقی","فارس","خوزستان","گیلان","مازندران"];
     const MEDIA_OUTLETS = ["روزنامه پیروزی و فوتبال","خبرگزاری پارس اسپورت","مجله جام تخت‌جمشید","رادیو ورزش ایران"];
@@ -987,7 +1061,7 @@
       else if (preset === "tractor") { startLeagueId = "pgpl"; startBudget = 85_000_000_000; startBaseOvr = 76; startRep = 82; }
 
       const state = {
-        version: 4,
+        version: 6,
         season: 1,
         week: 1,
         coachName,
@@ -995,6 +1069,8 @@
         clubs: {},
         players: {},
         scoutsFound: [],
+        marketLastRefresh: Date.now(),
+        trophies: [],
         leagues: {},
         cup: null,
         news: [],
@@ -1057,42 +1133,84 @@
         }
       });
 
-      for (let i = 0; i < 14; i++) {
-        const pos = pick(["GK","DEF","MID","FWD"]);
-        const ovr = randInt(58, 76);
-        const fp = createPlayer({
-          name: `${pick(IRANIAN_FIRST)} ${pick(IRANIAN_LAST)}`,
-          pos,
-          age: randInt(18, 31),
-          ovr,
-          pot: Math.min(92, ovr + randInt(2, 12)),
-          clubId: null,
-          shirt: 21 + i,
-          stateObj: state
-        });
-        state.players[fp.id] = fp;
-      }
-
-      FOREIGN_PLAYERS.forEach((fp, idx) => {
-        const p = createPlayer({
-          name: fp.name,
-          pos: fp.pos,
-          age: randInt(21, 29),
-          ovr: fp.ovr,
-          pot: fp.pot,
-          isForeign: true,
-          nationality: fp.nat,
-          clubId: null,
-          shirt: 70 + idx,
-          stateObj: state
-        });
-        state.players[p.id] = p;
-      });
-
+      populateFreeMarketInState(state);
       initSeasonCompetitions(state);
-      pushNews(state, `باشگاه ${clubName} در تهران با مدیریت ${coachName} کار خود را آغاز کرد. هواداران منتظر نمایش هجومی تیم در این فصل هستند.`, "باشگاه");
+      pushNews(state, `باشگاه ${clubName} در تهران با مدیریت ${coachName} کار خود را آغاز کرد. هواداران «ارتش آریانا» منتظر نمایش پرقدرت تیم در این فصل هستند.`, "باشگاه");
       pushNews(state, `کادر فنی ${clubName} تمرینات بدنی و تاکتیکی را با تمرکز بر هماهنگی خطوط آغاز کرد.`, "تمرین");
       return state;
+    }
+
+    function populateFreeMarketInState(targetState) {
+      Object.keys(targetState.players).forEach(pid => {
+        if (targetState.players[pid].clubId === null) {
+          delete targetState.players[pid];
+        }
+      });
+
+      const tiers = [
+        { min: 55, max: 65, count: 4 }, // پایه
+        { min: 66, max: 74, count: 4 }, // متوسط
+        { min: 75, max: 81, count: 3 }, // ستاره
+        { min: 82, max: 87, count: 2 }  // سوپراستار
+      ];
+
+      tiers.forEach(tier => {
+        for (let i = 0; i < tier.count; i++) {
+          const pos = pick(["GK", "DEF", "MID", "FWD"]);
+          const ovr = randInt(tier.min, tier.max);
+          const p = createPlayer({
+            name: `${pick(IRANIAN_FIRST)} ${pick(IRANIAN_LAST)}`,
+            pos,
+            age: randInt(18, 32),
+            ovr,
+            pot: Math.min(94, ovr + randInt(2, 11)),
+            clubId: null,
+            shirt: randInt(1, 99),
+            stateObj: targetState
+          });
+          targetState.players[p.id] = p;
+        }
+      });
+
+      const foreignSample = pick(FOREIGN_PLAYERS);
+      const fp = createPlayer({
+        name: foreignSample.name,
+        pos: foreignSample.pos,
+        age: randInt(21, 29),
+        ovr: foreignSample.ovr,
+        pot: foreignSample.pot,
+        isForeign: true,
+        nationality: foreignSample.nat,
+        clubId: null,
+        shirt: randInt(70, 96),
+        stateObj: targetState
+      });
+      targetState.players[fp.id] = fp;
+      targetState.marketLastRefresh = Date.now();
+    }
+
+    function refreshFreeMarket(manual = false) {
+      if (!game) return;
+      populateFreeMarketInState(game);
+      saveGame(manual ? "به‌روزرسانی بازار" : "رفرش خودکار بازار");
+      if (manual) {
+        showToast("بازیکنان جدید بازار نقل‌وانتقال بارگذاری شدند");
+      }
+      if (activeMainTab === "transfers" && activeSubTab.transfers === "market") {
+        renderCurrentView();
+      }
+    }
+
+    function getMarketRemainingSec() {
+      if (!game || !game.marketLastRefresh) return 300;
+      const elapsed = Date.now() - game.marketLastRefresh;
+      return Math.max(0, Math.ceil((MARKET_REFRESH_MS - elapsed) / 1000));
+    }
+
+    function formatCountdown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${toFa(String(m).padStart(2, "0"))}:${toFa(String(s).padStart(2, "0"))}`;
     }
 
     let game = null;
@@ -1136,7 +1254,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2500);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     const SoundFX = {
@@ -1245,7 +1363,7 @@
     }
 
     /* =====================================================================
-       LIVE 2D MATCH ENGINE (SMARTER MOVEMENT + REAL PROTEST + LIVELY GOALS)
+       TOP-ELEVEN-STYLE 2D MATCH SIMULATION ENGINE
        ===================================================================== */
     const LiveMatch = {
       active: false,
@@ -1266,9 +1384,13 @@
       protestUsed: 0,
       refFavorHome: 0,
       subsUsed: 0,
+      setPieceMode: null,
+      setPieceTimer: 0,
+      setPieceLabel: "",
+      setPieceSpot: null,
       events: [],
       tokens: [],
-      ball: { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, carrierIdx: null },
+      ball: { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, carrierIdx: -1, chaserIdx: -1 },
       goalBannerTimer: 0,
       rafId: null,
       lastFrameTime: 0,
@@ -1289,13 +1411,17 @@
         this.protestUsed = 0;
         this.refFavorHome = 0;
         this.subsUsed = 0;
+        this.setPieceMode = null;
+        this.setPieceTimer = 0;
+        this.setPieceLabel = "";
+        this.setPieceSpot = null;
         this.events = [];
         this.active = true;
         this.paused = false;
         this.speed = 1;
         this.goalBannerTimer = 0;
         this.buildTokens();
-        this.addEvent(1, `سوت آغاز بازی بین ${game.clubs[homeId].name} و ${game.clubs[awayId].name} زده شد.`, false);
+        this.addEvent(1, `سوت آغاز بازی: میزبان «${game.clubs[homeId].name}» مقابل مهمان «${game.clubs[awayId].name}».`, false);
         SoundFX.whistle();
         this.startLoop();
       },
@@ -1307,32 +1433,57 @@
           .sort((a, b) => (uClub?.startingIds?.includes(b.id) ? 1 : 0) - (uClub?.startingIds?.includes(a.id) ? 1 : 0))
           .slice(0, 11);
 
+        const awayPlayers = Object.values(game.players)
+          .filter(p => p.clubId === this.awayId)
+          .slice(0, 11);
+
         const spots = [
-          { pos: "GK", x: 0.07, y: 0.50 },
-          { pos: "DEF", x: 0.23, y: 0.17 },
-          { pos: "DEF", x: 0.21, y: 0.38 },
-          { pos: "DEF", x: 0.21, y: 0.62 },
-          { pos: "DEF", x: 0.23, y: 0.83 },
-          { pos: "MID", x: 0.42, y: 0.22 },
-          { pos: "MID", x: 0.40, y: 0.50 },
-          { pos: "MID", x: 0.42, y: 0.78 },
-          { pos: "FWD", x: 0.62, y: 0.24 },
-          { pos: "FWD", x: 0.66, y: 0.50 },
-          { pos: "FWD", x: 0.62, y: 0.76 }
+          { pos: "GK", x: 0.06, y: 0.50 },
+          { pos: "DEF", x: 0.22, y: 0.16 },
+          { pos: "DEF", x: 0.20, y: 0.38 },
+          { pos: "DEF", x: 0.20, y: 0.62 },
+          { pos: "DEF", x: 0.22, y: 0.84 },
+          { pos: "MID", x: 0.43, y: 0.20 },
+          { pos: "MID", x: 0.41, y: 0.50 },
+          { pos: "MID", x: 0.43, y: 0.80 },
+          { pos: "FWD", x: 0.66, y: 0.22 },
+          { pos: "FWD", x: 0.72, y: 0.50 },
+          { pos: "FWD", x: 0.66, y: 0.78 }
         ];
         const tokens = [];
         spots.forEach((s, i) => {
-          const hNum = homePlayers[i]?.shirt || (i + 1);
-          tokens.push({ team: "home", pos: s.pos, num: hNum, baseX: s.x, baseY: s.y, x: s.x, y: s.y, phase: i * 0.9 });
-          tokens.push({ team: "away", pos: s.pos, num: i + 1, baseX: 1 - s.x, baseY: s.y, x: 1 - s.x, y: s.y, phase: i * 1.1 });
+          const hPl = homePlayers[i];
+          const aPl = awayPlayers[i];
+          tokens.push({
+            team: "home",
+            pos: s.pos,
+            num: hPl?.shirt || (i + 1),
+            ovr: hPl?.ovr || 65,
+            baseX: s.x,
+            baseY: s.y,
+            x: s.x,
+            y: s.y,
+            phase: i * 0.85
+          });
+          tokens.push({
+            team: "away",
+            pos: s.pos,
+            num: aPl?.shirt || (i + 1),
+            ovr: aPl?.ovr || 65,
+            baseX: 1 - s.x,
+            baseY: s.y,
+            x: 1 - s.x,
+            y: s.y,
+            phase: i * 1.05
+          });
         });
         this.tokens = tokens;
-        this.ball = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, carrierIdx: 12 };
+        this.ball = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, carrierIdx: -1, chaserIdx: -1 };
       },
 
       addEvent(min, text, isGoal = false) {
         this.events.unshift({ id: uid("ev"), min, text, isGoal });
-        if (this.events.length > 45) this.events.length = 45;
+        if (this.events.length > 55) this.events.length = 55;
       },
 
       setSpeed(sp) {
@@ -1361,23 +1512,24 @@
           return;
         }
         if (this.protestUsed >= 2) {
-          showToast("بیش از ۲ بار در یک بازی نمی‌توان به داور اعتراض کرد");
+          showToast("سقف اعتراض به داور در این مسابقه پر شده است");
           return;
         }
         this.protestUsed += 1;
         const isUserHome = this.homeId === game.userClubId;
+        const uName = game.clubs[game.userClubId].name;
         const roll = Math.random();
-        if (roll < 0.45) {
-          this.refFavorHome += isUserHome ? 2.5 : -2.5;
-          this.addEvent(this.minute, `اعتراض شدید ${game.coachName} کارساز شد! داور خطای بعدی حریف را گرفت و جو زمین داغ‌تر شد.`, false);
-          showToast("داور تحت تاثیر اعتراض قرار گرفت!");
+        if (roll < 0.48) {
+          this.refFavorHome += isUserHome ? 3.5 : -3.5;
+          this.addEvent(this.minute, `اعتراض تند ${game.coachName} به داور! داور سوت خطای بعدی به نفع «${uName}» را زد.`, false);
+          showToast("اعتراض جواب داد؛ داور به نفع تیم شما خطا گرفت!");
         } else if (roll < 0.82) {
-          this.addEvent(this.minute, `داور به اعتراض ${game.coachName} تذکر شفاهی داد و بازی را ادامه داد.`, false);
-          showToast("تذکر داور به سرمربی");
+          this.addEvent(this.minute, `اعتراض ${game.coachName} به تصمیم داور؛ داور تذکر داد و دستور ادامه بازی را صادر کرد.`, false);
+          showToast("داور تذکر شفاهی داد");
         } else {
           if (isUserHome) this.cardsHome += 1; else this.cardsAway += 1;
-          this.addEvent(this.minute, `اعتراض بیش از حد به داور یک کارت زرد روی نیمکت/تیم به همراه داشت!`, false);
-          showToast("کارت زرد به دلیل اعتراض به داور!");
+          this.addEvent(this.minute, `اعتراض شدید به داور یک کارت زرد برای «${uName}» به همراه داشت!`, false);
+          showToast("به دلیل اعتراض کارت زرد گرفتید!");
         }
         this.renderUI();
       },
@@ -1407,6 +1559,61 @@
         this.renderUI();
       },
 
+      awardGoalToSide(attackIsHome, scorerName, scorerId, min, suffixNote = "") {
+        const homeClub = game.clubs[this.homeId];
+        const awayClub = game.clubs[this.awayId];
+        const scoringClub = attackIsHome ? homeClub : awayClub;
+        const concedingClub = attackIsHome ? awayClub : homeClub;
+
+        if (attackIsHome) {
+          this.homeGoals += 1;
+        } else {
+          this.awayGoals += 1;
+        }
+
+        if (scorerId && game.players[scorerId]) {
+          game.players[scorerId].stats.goals += 1;
+        }
+
+        this.ball.targetX = attackIsHome ? 0.975 : 0.025;
+        this.ball.targetY = 0.5;
+        this.goalBannerTimer = 2.2;
+        SoundFX.goalCheer();
+
+        const gb = document.getElementById("goalBanner");
+        const gbText = document.getElementById("goalBannerText");
+        if (gb && gbText) {
+          gbText.textContent = `گل برای ${scoringClub.name}! ${scorerName} (${toFa(min)}') — نتیجه: ${homeClub.name} ${toFa(this.homeGoals)} - ${toFa(this.awayGoals)} ${awayClub.name}`;
+          gb.classList.add("show");
+        }
+
+        this.addEvent(
+          min,
+          `⚽ گل برای «${scoringClub.name}»! ${scorerName} دروازه «${concedingClub.name}» را باز کرد${suffixNote} (${homeClub.name} ${toFa(this.homeGoals)} - ${toFa(this.awayGoals)} ${awayClub.name}).`,
+          true
+        );
+
+        if (scoringClub.id === game.userClubId) {
+          pushNews(game, `گلزنی ${scorerName} برای ${scoringClub.name} در دقیقه ${toFa(min)} برابر ${concedingClub.name}!`, "گل و هیجان");
+        }
+      },
+
+      findNearestDefenderIdx(attackIsHome, x, y) {
+        const defTeam = attackIsHome ? "away" : "home";
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        this.tokens.forEach((t, idx) => {
+          if (t.team === defTeam && t.pos !== "GK") {
+            const d = Math.hypot(t.x - x, t.y - y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = idx;
+            }
+          }
+        });
+        return bestIdx;
+      },
+
       startLoop() {
         if (this.rafId) cancelAnimationFrame(this.rafId);
         this.lastFrameTime = performance.now();
@@ -1421,8 +1628,15 @@
                 const gb = document.getElementById("goalBanner");
                 if (gb) gb.classList.remove("show");
               }
+            } else if (this.setPieceTimer > 0) {
+              this.setPieceTimer -= dt;
+              if (this.setPieceTimer <= 0) {
+                this.setPieceMode = null;
+                this.setPieceLabel = "";
+                this.setPieceSpot = null;
+              }
             } else if (!this.paused) {
-              const rate = this.speed === 2 ? 2.8 : 1.35;
+              const rate = this.speed === 2 ? 2.6 : 1.3;
               this.tickAccum += dt * rate;
               while (this.tickAccum >= 1 && this.minute <= 90) {
                 this.tickAccum -= 1;
@@ -1445,128 +1659,186 @@
       simulateMinute(min) {
         const isUserHome = this.homeId === game.userClubId;
         const isUserAway = this.awayId === game.userClubId;
-        let hs = getClubStrength(this.homeId) + 3.5 + this.refFavorHome;
-        let as = getClubStrength(this.awayId) - this.refFavorHome;
+        const homeStr = getClubStrength(this.homeId) + 3.5 + this.refFavorHome;
+        const awayStr = getClubStrength(this.awayId) - this.refFavorHome;
 
-        const mentShift = this.liveMentality === "Attacking" ? 5.5 : this.liveMentality === "Defensive" ? -3.5 : this.liveMentality === "Counter" ? 2.5 : 0;
+        let hs = homeStr;
+        let as = awayStr;
+        const mentShift = this.liveMentality === "Attacking" ? 6.0 : this.liveMentality === "Defensive" ? -3.5 : this.liveMentality === "Counter" ? 2.5 : 0;
         if (isUserHome) hs += mentShift;
         if (isUserAway) as += mentShift;
 
         const homeShare = Math.max(0.28, Math.min(0.72, hs / (hs + as)));
         this.possHome = Math.round(this.possHome * 0.8 + homeShare * 100 * 0.2);
 
-        const attackHome = Math.random() < homeShare;
-        const attClubId = attackHome ? this.homeId : this.awayId;
-        const defClubId = attackHome ? this.awayId : this.homeId;
+        const attackIsHome = Math.random() < homeShare;
+        const attClubId = attackIsHome ? this.homeId : this.awayId;
+        const defClubId = attackIsHome ? this.awayId : this.homeId;
         const attClub = game.clubs[attClubId];
         const defClub = game.clubs[defClubId];
+        const attOvr = attackIsHome ? homeStr : awayStr;
 
         const squadAtt = Object.values(game.players).filter(p => p.clubId === attClubId);
-        const actor = squadAtt.find(p => p.pos === "FWD" && Math.random() < 0.65) || pick(squadAtt) || { name: "بازیکن", id: null };
+        const topAttackers = squadAtt.filter(p => p.pos === "FWD" || p.pos === "MID").sort((a, b) => b.ovr - a.ovr);
+        const actor = (topAttackers.length && Math.random() < 0.75) ? pick(topAttackers.slice(0, 4)) : (pick(squadAtt) || { name: "بازیکن", id: null, ovr: 65 });
 
-        // Pick a smart carrier on the attacking team so ball and teammates move organically
         const teamIndices = this.tokens
-          .map((t, idx) => (t.team === (attackHome ? "home" : "away") && t.pos !== "GK" ? idx : -1))
+          .map((t, idx) => (t.team === (attackIsHome ? "home" : "away") && t.pos !== "GK" ? idx : -1))
           .filter(idx => idx !== -1);
-        const carrierIdx = pick(teamIndices);
+        const carrierIdx = teamIndices.length ? pick(teamIndices) : -1;
         this.ball.carrierIdx = carrierIdx;
-        const carrier = this.tokens[carrierIdx];
-        if (carrier) {
-          this.ball.targetX = Math.max(0.08, Math.min(0.92, carrier.baseX + (attackHome ? 0.16 : -0.16)));
-          this.ball.targetY = Math.max(0.14, Math.min(0.86, carrier.baseY + randInt(-12, 12) / 100));
+        if (carrierIdx !== -1) {
+          const cTok = this.tokens[carrierIdx];
+          this.ball.targetX = Math.max(0.10, Math.min(0.90, cTok.baseX + (attackIsHome ? 0.14 : -0.14)));
+          this.ball.targetY = Math.max(0.14, Math.min(0.86, cTok.baseY + randInt(-10, 10) / 100));
+          this.ball.chaserIdx = this.findNearestDefenderIdx(attackIsHome, this.ball.targetX, this.ball.targetY);
         }
 
         const r = Math.random();
-        if (r < 0.14) {
-          if (attackHome) this.shotsHome += 1; else this.shotsAway += 1;
-          const onTarget = Math.random() < 0.52;
-          if (onTarget) {
-            if (attackHome) this.onTargetHome += 1; else this.onTargetAway += 1;
+
+        // 1. Penalty Kick from the Penalty Spot
+        if (r < 0.032) {
+          if (attackIsHome) this.foulsAway += 1; else this.foulsHome += 1;
+          const penSpotX = attackIsHome ? 0.885 : 0.115;
+          this.ball.x = penSpotX;
+          this.ball.y = 0.5;
+          this.ball.targetX = attackIsHome ? 0.98 : 0.02;
+          this.ball.targetY = randInt(34, 66) / 100;
+          this.setPieceMode = "penalty";
+          this.setPieceTimer = 1.7;
+          this.setPieceSpot = { x: penSpotX, y: 0.5, type: "penalty" };
+          this.setPieceLabel = `ضربه پنالتی برای ${attClub.name}`;
+          this.addEvent(min, `🚨 خطای پنالتی داخل محوطه ${defClub.name}! ${actor.name} پشت نقطه پنالتی برای «${attClub.name}» می‌ایستد.`, false);
+
+          const convertProb = Math.min(0.88, Math.max(0.62, 0.72 + ((actor.ovr || 65) - 65) * 0.005));
+          if (Math.random() < convertProb) {
+            if (attackIsHome) { this.shotsHome += 1; this.onTargetHome += 1; }
+            else { this.shotsAway += 1; this.onTargetAway += 1; }
+            this.awardGoalToSide(attackIsHome, actor.name, actor.id, min, " از روی نقطه پنالتی");
+          } else {
+            if (attackIsHome) this.shotsHome += 1; else this.shotsAway += 1;
+            this.addEvent(min, `❌ پنالتی از دست رفت! دروازه‌بان ${defClub.name} جهت ضربه ${actor.name} را تشخیص داد و توپ را مهار کرد.`, false);
           }
-          this.ball.targetX = attackHome ? 0.91 : 0.09;
+        }
+        // 2. Foul & Free-Kick Execution with Exact Pitch Marker
+        else if (r < 0.115) {
+          const foulIsByHome = !attackIsHome;
+          if (foulIsByHome) this.foulsHome += 1; else this.foulsAway += 1;
+          const zoneName = Math.random() < 0.45 ? "پشت محوطه جریمه" : (Math.random() < 0.75 ? "میانه زمین" : "کناره زمین");
+          const fkX = attackIsHome ? randInt(56, 82) / 100 : randInt(18, 44) / 100;
+          const fkY = randInt(20, 80) / 100;
+          this.ball.x = fkX;
+          this.ball.y = fkY;
+          this.setPieceMode = "freekick";
+          this.setPieceTimer = 1.6;
+          this.setPieceSpot = { x: fkX, y: fkY, type: "freekick" };
+          this.setPieceLabel = `ایستگاهی ${attClub.name} (${zoneName})`;
+
+          let cardNote = "";
+          if (Math.random() < 0.34) {
+            if (foulIsByHome) this.cardsHome += 1; else this.cardsAway += 1;
+            cardNote = ` و کارت زرد برای ${defClub.name} همراه شد`;
+          }
+
+          this.addEvent(min, `⚠️ خطا در ${zoneName} به سود «${attClub.name}»${cardNote}. ${actor.name} از محل خطا ضربه ایستگاهی می‌زند.`, false);
+
+          this.ball.targetX = attackIsHome ? 0.94 : 0.06;
+          this.ball.targetY = randInt(34, 66) / 100;
+          if (attackIsHome) this.shotsHome += 1; else this.shotsAway += 1;
+
+          const fkGoalChance = (zoneName === "پشت محوطه جریمه" ? 0.18 : 0.06) + Math.max(0, (attOvr - 62) * 0.0025);
+          if (Math.random() < fkGoalChance) {
+            if (attackIsHome) this.onTargetHome += 1; else this.onTargetAway += 1;
+            this.awardGoalToSide(attackIsHome, actor.name, actor.id, min, " با ضربه ایستگاهی دیدنی");
+          } else if (Math.random() < 0.45) {
+            if (attackIsHome) this.onTargetHome += 1; else this.onTargetAway += 1;
+            this.addEvent(min, `ضربه ایستگاهی ${actor.name} (${attClub.name}) با مشت دروازه‌بان برگشت داده شد.`, false);
+          }
+        }
+        // 3. Open Play Shot / Goal Driven by OVR
+        else if (r < 0.25) {
+          if (attackIsHome) this.shotsHome += 1; else this.shotsAway += 1;
+          const onTargetChance = Math.min(0.75, Math.max(0.38, 0.48 + ((actor.ovr || 65) - 65) * 0.006));
+          const onTarget = Math.random() < onTargetChance;
+          if (onTarget) {
+            if (attackIsHome) this.onTargetHome += 1; else this.onTargetAway += 1;
+          }
+          this.ball.targetX = attackIsHome ? 0.92 : 0.08;
           this.ball.targetY = randInt(32, 68) / 100;
 
-          if (onTarget && Math.random() < 0.34) {
-            if (attackHome) this.homeGoals += 1; else this.awayGoals += 1;
-            if (actor.id && game.players[actor.id]) {
-              game.players[actor.id].stats.goals += 1;
-            }
-            this.ball.targetX = attackHome ? 0.98 : 0.02;
-            this.ball.targetY = 0.5;
-            this.goalBannerTimer = 2.0;
-            SoundFX.goalCheer();
-            const gb = document.getElementById("goalBanner");
-            const gbText = document.getElementById("goalBannerText");
-            if (gb && gbText) {
-              gbText.textContent = `گل زیبا برای ${attClub.name}! (${actor.name} - دقیقه ${toFa(min)}')`;
-              gb.classList.add("show");
-            }
-            this.addEvent(min, `⚽ گل! ${actor.name} با ضربه‌ای دقیق دروازه ${defClub.name} را باز کرد (${attClub.name}).`, true);
-            if (attClubId === game.userClubId) {
-              pushNews(game, `درخشش ${actor.name} با گلزنی برای ${attClub.name} در دقیقه ${toFa(min)} برابر ${defClub.name}.`, "مسابقه");
-            }
+          const finishChance = Math.min(0.48, Math.max(0.24, 0.30 + ((actor.ovr || 65) - 65) * 0.005));
+          if (onTarget && Math.random() < finishChance) {
+            this.awardGoalToSide(attackIsHome, actor.name, actor.id, min, "");
           } else if (onTarget) {
-            this.addEvent(min, `شوت خطرناک ${actor.name} (${attClub.name}) با واکنش دروازه‌بان راهی کرنر/برگشت شد.`, false);
+            this.addEvent(min, `شوت خطرناک ${actor.name} از «${attClub.name}» با واکنش دروازه‌بان ${defClub.name} دفع شد.`, false);
           } else {
-            this.addEvent(min, `تلاش ${actor.name} (${attClub.name}) از پشت محوطه با اختلاف اندک از کنار تیرک گذشت.`, false);
+            this.addEvent(min, `ضربه ${actor.name} (${attClub.name}) از کنار دروازه ${defClub.name} به بیرون رفت.`, false);
           }
-        } else if (r < 0.21) {
-          this.addEvent(min, `پاس عمقی و حرکت ترکیبی ${attClub.name} دفاع ${defClub.name} را تحت فشار گذاشت.`, false);
-        } else if (r < 0.26) {
-          if (attackHome) this.foulsAway += 1; else this.foulsHome += 1;
-          if (Math.random() < 0.32) {
-            if (attackHome) this.cardsAway += 1; else this.cardsHome += 1;
-            this.addEvent(min, `کارت زرد داور به دلیل خطای تاکتیکی در میانه میدان.`, false);
-          }
+        }
+        // 4. Tactical Build-up & Passing Detail
+        else if (r < 0.34) {
+          this.addEvent(min, `حرکت ترکیبی و پاس‌های کوتاه «${attClub.name}» برای نفوذ به قلب دفاع ${defClub.name}.`, false);
         }
 
         if (min % 2 === 0) this.renderUI();
       },
 
       updatePositions(dt, nowMs) {
-        const bx = this.ball.x + (this.ball.targetX - this.ball.x) * Math.min(1, dt * 6.5);
-        const by = this.ball.y + (this.ball.targetY - this.ball.y) * Math.min(1, dt * 6.5);
+        const bx = this.ball.x + (this.ball.targetX - this.ball.x) * Math.min(1, dt * 7.5);
+        const by = this.ball.y + (this.ball.targetY - this.ball.y) * Math.min(1, dt * 7.5);
         this.ball.x = bx;
         this.ball.y = by;
 
-        const carrier = this.tokens[this.ball.carrierIdx];
-
+        // Top-Eleven-style positional discipline: only carrier & single nearest defender engage the ball
         this.tokens.forEach((t, idx) => {
-          let tx = t.baseX + (bx - 0.5) * 0.32;
-          let ty = t.baseY + (by - 0.5) * 0.20;
+          let tx = t.baseX + (bx - 0.5) * 0.22;
+          let ty = t.baseY + (by - 0.5) * 0.14;
 
-          // Carrier or nearest chaser actively pursues/dribbles the ball
-          const distToBall = Math.hypot(t.x - bx, t.y - by);
-          if (idx === this.ball.carrierIdx) {
+          if (this.setPieceMode === "penalty" && this.setPieceSpot) {
+            if (t.pos === "GK") {
+              tx = t.team === "home" ? 0.05 : 0.95;
+              ty = 0.5 + Math.sin(nowMs * 0.012) * 0.04;
+            } else if (idx === this.ball.carrierIdx) {
+              tx = this.setPieceSpot.x + (t.team === "home" ? -0.04 : 0.04);
+              ty = 0.5;
+            } else {
+              tx = t.team === "home" ? Math.min(0.68, t.baseX) : Math.max(0.32, t.baseX);
+            }
+          } else if (this.setPieceMode === "freekick" && this.setPieceSpot) {
+            if (idx === this.ball.carrierIdx) {
+              tx = this.setPieceSpot.x + (t.team === "home" ? -0.03 : 0.03);
+              ty = this.setPieceSpot.y;
+            } else if (idx === this.ball.chaserIdx) {
+              // Defensive wall positioning
+              tx = this.setPieceSpot.x + (t.team === "home" ? -0.09 : 0.09);
+              ty = this.setPieceSpot.y;
+            }
+          } else if (idx === this.ball.carrierIdx && t.pos !== "GK") {
             tx = bx;
             ty = by;
-          } else if (distToBall < 0.22 && t.pos !== "GK") {
-            tx = t.x + (bx - t.x) * 0.45;
-            ty = t.y + (by - t.y) * 0.45;
+          } else if (idx === this.ball.chaserIdx && t.pos !== "GK") {
+            // Single nearest defender presses the ball carrier without breaking team shape
+            tx = bx + (t.team === "home" ? -0.035 : 0.035);
+            ty = by + Math.sin(nowMs * 0.005) * 0.025;
           } else {
-            const weaveX = Math.cos(nowMs * 0.0026 + t.phase) * 0.022;
-            const weaveY = Math.sin(nowMs * 0.0031 + t.phase) * 0.022;
-            tx += weaveX;
-            ty += weaveY;
+            tx += Math.cos(nowMs * 0.0022 + t.phase) * 0.016;
+            ty += Math.sin(nowMs * 0.0026 + t.phase) * 0.016;
           }
 
           if (t.pos === "GK") {
-            tx = t.team === "home" ? 0.065 : 0.935;
-            ty = Math.max(0.36, Math.min(0.64, 0.5 + (by - 0.5) * 0.35));
+            tx = t.team === "home" ? 0.06 : 0.94;
+            ty = Math.max(0.38, Math.min(0.62, 0.5 + (by - 0.5) * 0.3));
           } else {
-            tx = Math.max(0.11, Math.min(0.89, tx));
+            tx = Math.max(0.12, Math.min(0.88, tx));
             ty = Math.max(0.10, Math.min(0.90, ty));
           }
 
-          const speedFactor = idx === this.ball.carrierIdx ? 9.5 : 6.2;
+          const ovrScale = 0.85 + ((t.ovr || 65) / 100) * 0.35;
+          const baseSpeed = idx === this.ball.carrierIdx ? 9.0 : (idx === this.ball.chaserIdx ? 7.5 : 5.0);
+          const speedFactor = baseSpeed * ovrScale;
           t.x += (tx - t.x) * Math.min(1, dt * speedFactor);
           t.y += (ty - t.y) * Math.min(1, dt * speedFactor);
         });
-
-        if (carrier && Math.hypot(carrier.x - bx, carrier.y - by) < 0.04) {
-          this.ball.x = carrier.x;
-          this.ball.y = carrier.y;
-        }
       },
 
       drawPitch() {
@@ -1588,7 +1860,7 @@
           ctx.fillRect((w / stripes) * i, 0, w / stripes + 1, h);
         }
 
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.strokeStyle = "rgba(255,255,255,0.68)";
         ctx.lineWidth = Math.max(1.5, w * 0.003);
         const padX = w * 0.04;
         const padY = h * 0.06;
@@ -1610,12 +1882,30 @@
         ctx.strokeRect(padX, (h - boxH) / 2, boxW, boxH);
         ctx.strokeRect(w - padX - boxW, (h - boxH) / 2, boxW, boxH);
 
+        // Penalty spots
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.beginPath();
+        ctx.arc(padX + pw * 0.115, h / 2, Math.max(2.2, w * 0.0038), 0, Math.PI * 2);
+        ctx.arc(padX + pw * 0.885, h / 2, Math.max(2.2, w * 0.0038), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Explicit Foul / Penalty Set-Piece Marker on the Pitch
+        if (this.setPieceSpot) {
+          const sx = padX + this.setPieceSpot.x * pw;
+          const sy = padY + this.setPieceSpot.y * ph;
+          ctx.strokeStyle = "#eab308";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.max(12, w * 0.025), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         const r = Math.max(8, w * 0.018);
         this.tokens.forEach((t, idx) => {
           const px = padX + t.x * pw;
           const py = padY + t.y * ph;
 
-          ctx.fillStyle = "rgba(0,0,0,0.35)";
+          ctx.fillStyle = "rgba(0,0,0,0.38)";
           ctx.beginPath();
           ctx.ellipse(px, py + r * 0.75, r * 0.85, r * 0.35, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -1649,6 +1939,8 @@
       finishMatch() {
         this.active = false;
         this.paused = true;
+        this.setPieceMode = null;
+        this.setPieceSpot = null;
         SoundFX.whistle();
         const hName = game.clubs[this.homeId].name;
         const aName = game.clubs[this.awayId].name;
@@ -1682,16 +1974,16 @@
           uClub.rep = Math.min(99, uClub.rep + 1);
           game.history.winStreak += 1;
           game.history.unbeatenStreak += 1;
-          pushNews(game, `پیروزی ${uClub.name} با نتیجه ${toFa(this.homeGoals)} بر ${toFa(this.awayGoals)}؛ هواداران از عملکرد تیم راضی‌اند.`, "نتایج");
+          pushNews(game, `پیروزی ${uClub.name} (${hName} ${toFa(this.homeGoals)} - ${toFa(this.awayGoals)} ${aName})؛ هواداران «ارتش آریانا» جشن گرفتند.`, "نتایج");
         } else if (draw) {
           game.history.winStreak = 0;
           game.history.unbeatenStreak += 1;
-          pushNews(game, `تقسیم امتیاز در دیدار ${hName} و ${aName} (${toFa(this.homeGoals)}-${toFa(this.awayGoals)})؛ کادر فنی دنبال اصلاح در خط حمله است.`, "تحلیل");
+          pushNews(game, `تساوی ${hName} ${toFa(this.homeGoals)} - ${toFa(this.awayGoals)} ${aName}؛ کادر فنی در پی تقویت خط حمله است.`, "تحلیل");
         } else {
           uClub.fanPop = Math.max(10, uClub.fanPop - 3);
           game.history.winStreak = 0;
           game.history.unbeatenStreak = 0;
-          pushNews(game, `شکست ${uClub.name} مقابل حریف؛ رسانه‌ها درباره تغییرات ترکیب و تمرینات تیم گمانه‌زنی می‌کنند.`, "حواشی");
+          pushNews(game, `شکست ${uClub.name} در دیدار ${hName} ${toFa(this.homeGoals)} - ${toFa(this.awayGoals)} ${aName}؛ بازتاب گسترده در رسانه‌ها.`, "حواشی");
         }
 
         if (game.history.winStreak > game.history.records.longestWinStreak.value) {
@@ -1732,14 +2024,25 @@
 
         container.innerHTML = `
           <div class="scoreboard">
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--gold);">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--gold); flex-wrap:wrap; gap:6px;">
               <span>دقیقه ${toFa(this.minute)}'</span>
+              ${this.setPieceLabel ? `<span class="setpiece-badge">${this.setPieceLabel}</span>` : ""}
               <span>${this.active ? (this.paused ? "متوقف" : "در حال پخش") : "آماده مسابقه"}</span>
             </div>
             <div class="score-main">
-              <div class="team-name-box">${hName}</div>
-              <div class="score-num">${toFa(this.homeGoals)} - ${toFa(this.awayGoals)}</div>
-              <div class="team-name-box away">${aName}</div>
+              <div class="team-name-box">
+                <span class="team-role-tag">میزبان</span>
+                ${hName}
+              </div>
+              <div class="score-box-pair">
+                <span>${toFa(this.homeGoals)}</span>
+                <span>-</span>
+                <span>${toFa(this.awayGoals)}</span>
+              </div>
+              <div class="team-name-box away">
+                <span class="team-role-tag">مهمان</span>
+                ${aName}
+              </div>
             </div>
             <div class="controls-row">
               <button class="primary" onclick="startUserMatch()">▶ شروع مسابقه بعدی</button>
@@ -1752,8 +2055,8 @@
           <div class="pitch-container">
             <canvas id="pitchCanvas"></canvas>
             <div class="goal-banner" id="goalBanner">
-              <div style="font-size:22px; font-weight:900; color:var(--gold);">⚽ گل!</div>
-              <div id="goalBannerText" style="margin-top:6px; font-size:13px;"></div>
+              <div style="font-size:24px; font-weight:900; color:var(--gold);">⚽ گل!</div>
+              <div id="goalBannerText" style="margin-top:6px; font-size:13px; font-weight:700;"></div>
             </div>
           </div>
 
@@ -1832,13 +2135,55 @@
       const userRank = sortedTable.findIndex(r => r.clubId === uId) + 1;
       const userRow = sortedTable[userRank - 1];
 
+      const prizeByRank = {
+        1: { icon: "🏆", cupTitle: `کاپ طلایی قهرمانی ${uLg.name}`, prize: 18_000_000_000 },
+        2: { icon: "🥈", cupTitle: `کاپ نقره‌ای نایب‌قهرمانی ${uLg.name}`, prize: 11_000_000_000 },
+        3: { icon: "🥉", cupTitle: `کاپ برنزی مقام سوم ${uLg.name}`, prize: 6_500_000_000 }
+      };
+
+      [1, 2, 3].forEach(posRank => {
+        const entry = sortedTable[posRank - 1];
+        if (!entry) return;
+        const clubObj = game.clubs[entry.clubId];
+        const reward = prizeByRank[posRank];
+        if (clubObj && reward) {
+          clubObj.budget += reward.prize;
+          clubObj.rep = Math.min(99, clubObj.rep + (4 - posRank) * 2);
+          if (entry.clubId === uId) {
+            game.trophies.unshift({
+              id: uid("tr"),
+              season: game.season,
+              leagueName: uLg.name,
+              rank: posRank,
+              icon: reward.icon,
+              cupTitle: reward.cupTitle,
+              prize: reward.prize
+            });
+            SoundFX.goalCheer();
+            pushNews(game, `🏆 تبریک به «${uClub.name}»! کسب ${reward.cupTitle} و جایزه نقدی ${fmtToman(reward.prize)} در پایان فصل ${toFa(game.season)}.`, "کاپ و جایزه");
+
+            const iconEl = document.getElementById("trophyModalIcon");
+            const titleEl = document.getElementById("trophyModalTitle");
+            const descEl = document.getElementById("trophyModalDesc");
+            const modalEl = document.getElementById("trophyModal");
+            if (iconEl && titleEl && descEl && modalEl) {
+              iconEl.textContent = reward.icon;
+              titleEl.textContent = `${reward.cupTitle} (فصل ${toFa(game.season)})`;
+              descEl.textContent = `باشگاه ${uClub.name} با قرار گرفتن در رتبه ${toFa(posRank)} جدول، موفق به کسب ${reward.cupTitle}، جایزه نقدی ${fmtToman(reward.prize)} و صعود به دسته بالاتر شد!`;
+              modalEl.classList.add("open");
+            }
+          }
+        }
+      });
+
       game.history.seasons.unshift({
         season: game.season,
         leagueName: uLg.name,
         rank: userRank,
         pts: userRow?.pts || 0,
         gf: userRow?.gf || 0,
-        ga: userRow?.ga || 0
+        ga: userRow?.ga || 0,
+        prize: prizeByRank[userRank]?.prize || 0
       });
 
       if (userRank === 1) game.history.records.leagueTitles += 1;
@@ -1858,8 +2203,8 @@
         const lowerLg = game.leagues[tiers[i + 1]];
         const upperSorted = Object.values(upperLg.table).sort((a, b) => b.pts - a.pts || b.gd - a.gd);
         const lowerSorted = Object.values(lowerLg.table).sort((a, b) => b.pts - a.pts || b.gd - a.gd);
-        upperSorted.slice(-2).map(x => x.clubId).forEach(cid => { game.clubs[cid].leagueId = lowerLg.id; });
-        lowerSorted.slice(0, 2).map(x => x.clubId).forEach(cid => { game.clubs[cid].leagueId = upperLg.id; });
+        upperSorted.slice(-3).map(x => x.clubId).forEach(cid => { game.clubs[cid].leagueId = lowerLg.id; });
+        lowerSorted.slice(0, 3).map(x => x.clubId).forEach(cid => { game.clubs[cid].leagueId = upperLg.id; });
       }
 
       Object.values(game.players).forEach(p => {
@@ -1903,6 +2248,11 @@
       pushNews(game, `فصل ${toFa(game.season)} آغاز شد و بازیکنان جوان از آکادمی به تیم‌ها اضافه شدند.`, "فصل جدید");
       saveGame("فصل جدید");
       showToast(`فصل ${toFa(game.season)} آغاز شد!`);
+    }
+
+    function closeTrophyModal() {
+      const m = document.getElementById("trophyModal");
+      if (m) m.classList.remove("open");
     }
 
     /* =====================================================================
@@ -1952,7 +2302,7 @@
           { id: "table", label: "جدول لیگ‌ها" },
           { id: "cup", label: "جام حذفی" },
           { id: "finances", label: "امور مالی و اسپانسر" },
-          { id: "history", label: "تاریخچه و رکوردها" },
+          { id: "history", label: "کاپ‌ها و رکوردها" },
           { id: "settings", label: "ذخیره و تنظیمات" }
         ]
       };
@@ -2006,7 +2356,7 @@
                     <tr>
                       <td>
                         <input type="number" min="1" max="99" value="${p.shirt}"
-                               style="width:52px; padding:4px; background:var(--bg-main); border:1px solid var(--border); border-radius:6px; text-align:center;"
+                               style="width:52px; padding:4px; background:var(--bg-main); border:1px solid var(--border-soft); border-radius:6px; text-align:center;"
                                onchange="changeShirt('${p.id}', this.value)" />
                       </td>
                       <td><strong>${p.name}</strong></td>
@@ -2117,7 +2467,7 @@
           <div class="card">
             <div class="card-head">
               <div class="card-title">ترکیب تیم به تفکیک پست (${toFa(xiCount)} بازیکن فیکس)</div>
-              <button onclick="autoBestLineup()">چیدمان خودکار بهترین ترکیب</button>
+              <button class="gold" onclick="autoBestLineup()">چیدمان خودکار بهترین ترکیب</button>
             </div>
             ${renderSquadByPosTable(roster, uClub)}
           </div>
@@ -2181,35 +2531,46 @@
             <div class="card-title" style="margin-bottom:8px;">برنامه بازی‌های ${uClub.name} در ${lg.name}</div>
             ${userFxs.map(f => `
               <div class="event-item" style="margin-bottom:6px; display:flex; justify-content:space-between;">
-                <span>هفته ${toFa(f.round)}: ${game.clubs[f.homeId]?.name} مقابل ${game.clubs[f.awayId]?.name}</span>
+                <span>هفته ${toFa(f.round)}: ${game.clubs[f.homeId]?.name} (میزبان) مقابل ${game.clubs[f.awayId]?.name} (مهمان)</span>
                 <strong>${f.played ? `${toFa(f.homeGoals)} - ${toFa(f.awayGoals)}` : "در انتظار"}</strong>
               </div>
             `).join("")}
           </div>
         `;
       } else if (activeMainTab === "transfers" && sub === "market") {
-        const freeList = Object.values(game.players).filter(p => p.clubId === null);
+        const freeList = Object.values(game.players)
+          .filter(p => p.clubId === null)
+          .sort((a, b) => b.ovr - a.ovr);
         const foreignCount = roster.filter(p => p.isForeign).length;
+        const remSec = getMarketRemainingSec();
         view.innerHTML = `
           <div class="card">
             <div class="card-head">
-              <div class="card-title">بازیکنان آزاد و قابل جذب</div>
-              <span class="pill pill-gold">خارجی‌ها: ${toFa(foreignCount)} / ۴</span>
+              <div class="card-title">بازار نقل‌وانتقال (رفرش خودکار هر ۵ دقیقه)</div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="pill pill-gold" id="marketTimerPill">رفرش بعدی: ${formatCountdown(remSec)}</span>
+                <span class="pill pill-gold">خارجی‌ها: ${toFa(foreignCount)} / ۴</span>
+                <button class="gold" onclick="refreshFreeMarket(true)">🔄 رفرش الان</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>نام</th><th>ملیت</th><th>پست</th><th>اورال</th><th>قیمت</th><th>خرید</th></tr></thead>
+                <thead><tr><th>نام</th><th>رده</th><th>ملیت</th><th>پست</th><th>اورال</th><th>قیمت</th><th>خرید</th></tr></thead>
                 <tbody>
-                  ${freeList.map(p => `
-                    <tr>
-                      <td><strong>${p.name}</strong></td>
-                      <td>${p.nationality}</td>
-                      <td>${posFa(p.pos)}</td>
-                      <td>${toFa(p.ovr)}</td>
-                      <td>${fmtToman(p.marketValue)}</td>
-                      <td><button class="primary" onclick="buyPlayer('${p.id}')">جذب</button></td>
-                    </tr>
-                  `).join("")}
+                  ${freeList.map(p => {
+                    const tierInfo = getMarketTierBadge(p.ovr);
+                    return `
+                      <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="pill ${tierInfo.cls}">${tierInfo.label}</span></td>
+                        <td>${p.nationality}</td>
+                        <td>${posFa(p.pos)}</td>
+                        <td><strong>${toFa(p.ovr)}</strong></td>
+                        <td>${fmtToman(p.marketValue)}</td>
+                        <td><button class="primary" onclick="buyPlayer('${p.id}')">جذب</button></td>
+                      </tr>
+                    `;
+                  }).join("")}
                 </tbody>
               </table>
             </div>
@@ -2235,14 +2596,17 @@
         const rows = Object.values(lg.table).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
         view.innerHTML = `
           <div class="card">
-            <div class="card-title" style="margin-bottom:8px;">جدول ${lg.name}</div>
+            <div class="card-head">
+              <div class="card-title">جدول ${lg.name}</div>
+              <span class="pill pill-gold">۳ تیم اول: کاپ + جایزه + صعود</span>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>#</th><th>تیم</th><th>ب</th><th>پ</th><th>ت</th><th>ش</th><th>گ‌ز</th><th>گ‌خ</th><th>تف</th><th>امتیاز</th></tr></thead>
                 <tbody>
                   ${rows.map((r, i) => `
                     <tr class="${r.clubId === game.userClubId ? "highlight-club" : ""}">
-                      <td>${toFa(i + 1)}</td>
+                      <td>${i === 0 ? "🏆" : i === 1 ? "🥈" : i === 2 ? "🥉" : toFa(i + 1)}</td>
                       <td>${game.clubs[r.clubId]?.name}</td>
                       <td>${toFa(r.p)}</td><td>${toFa(r.w)}</td><td>${toFa(r.d)}</td><td>${toFa(r.l)}</td>
                       <td>${toFa(r.gf)}</td><td>${toFa(r.ga)}</td><td>${toFa(r.gd)}</td>
@@ -2291,6 +2655,17 @@
         const rec = game.history.records;
         view.innerHTML = `
           <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">🏆 ویترین کاپ‌ها و جوایز (${uClub.name})</div>
+            ${(game.trophies && game.trophies.length)
+              ? game.trophies.map(tr => `
+                <div class="event-item gold-ev" style="margin-bottom:6px;">
+                  ${tr.icon || "🏆"} <strong>${tr.cupTitle}</strong> — فصل ${toFa(tr.season)} (مقام ${toFa(tr.rank)}) • جایزه نقدی: <strong>${fmtToman(tr.prize)}</strong>
+                </div>
+              `).join("")
+              : "<div style='font-size:12px; color:var(--text-muted);'>با قرار گرفتن در رتبه‌های اول تا سوم جدول پایان فصل، کاپ طلایی/نقره‌ای/برنزی و جایزه نقدی دریافت می‌کنید.</div>"
+            }
+          </div>
+          <div class="card">
             <div class="card-title" style="margin-bottom:8px;">رکوردهای جاودانه ${uClub.name}</div>
             <div class="event-item" style="margin-bottom:6px;">قهرمانی لیگ: <strong>${toFa(rec.leagueTitles)}</strong></div>
             <div class="event-item" style="margin-bottom:6px;">بیشترین گل زده در فصل: <strong>${toFa(rec.mostGoalsScored.value)}</strong> (${rec.mostGoalsScored.detail})</div>
@@ -2305,7 +2680,7 @@
           <div class="card">
             <div class="card-title" style="margin-bottom:10px;">ذخیره‌سازی، نصب اپ، پشتیبان JSON و صدا</div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-              <button class="gold" onclick="triggerInstallPrompt()">نصب روی گوشی</button>
+              <button class="gold" onclick="triggerInstallPrompt()">نصب روی گوشی (بدون نوار آدرس)</button>
               <button class="primary" onclick="saveGame('ذخیره دستی'); showToast('ذخیره شد');">ذخیره دستی</button>
               <button onclick="exportSave()">خروجی پشتیبان JSON</button>
               <button onclick="toggleMute()">${SoundFX.muted ? "وصل صدا 🔊" : "بی‌صدا 🔇"}</button>
@@ -2474,7 +2849,7 @@
       saveGame("خرید بازیکن");
       renderHeader();
       renderCurrentView();
-      showToast(`${p.name} به ${uClub.name} پیوست`);
+      showToast(`${p.name} به ${uClub.name} پیوست (#${toFa(p.shirt)})`);
     }
 
     function sendScout(province) {
@@ -2575,6 +2950,8 @@
         const parsed = JSON.parse(el.value.trim());
         if (!parsed.clubs || !parsed.players || !parsed.leagues) throw new Error("Invalid");
         game = parsed;
+        if (!Array.isArray(game.trophies)) game.trophies = [];
+        if (!game.marketLastRefresh) game.marketLastRefresh = Date.now();
         saveGame("بازیابی");
         renderHeader();
         renderCurrentView();
@@ -2612,6 +2989,8 @@
       const existing = loadGame();
       if (existing) {
         game = existing;
+        if (!Array.isArray(game.trophies)) game.trophies = [];
+        if (!game.marketLastRefresh) game.marketLastRefresh = Date.now();
       } else {
         game = buildInitialWorld({
           clubName: "آریانا",
@@ -2624,7 +3003,19 @@
       renderHeader();
       renderSubnav();
       renderCurrentView();
+
+      setInterval(() => {
+        if (!game) return;
+        const rem = getMarketRemainingSec();
+        if (rem <= 0) {
+          refreshFreeMarket(false);
+        } else {
+          const pill = document.getElementById("marketTimerPill");
+          if (pill) pill.textContent = `رفرش بعدی: ${formatCountdown(rem)}`;
+        }
+      }, 1000);
     })();
   </script>
 </body>
 </html>
+```
