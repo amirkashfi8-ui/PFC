@@ -1405,6 +1405,8 @@
       smokeParticles: [],
       crowdSeats: [],
       crowdCacheKey: "",
+      pitchCacheCanvas: null,
+      pitchCacheKey: "",
       goalBannerTimer: 0,
       rafId: null,
       lastFrameTime: 0,
@@ -1431,25 +1433,37 @@
         this.crowdSeats = [];
 
         const isMobile = w < 640;
-        const stepX = isMobile ? 16 : 12;
-        const stepY = isMobile ? 11 : 9;
+        const stepX = isMobile ? 14 : 11;
+        const stepY = isMobile ? 10 : 8;
         const hClub = game.clubs[this.homeId];
         const palette = ["#dc2626", "#f8fafc", "#111827", "#eab308", "#3b82f6", "#10b981", "#991b1b"];
 
         const bands = [
-          { x: 0, y: 0, bw: w, bh: h * 0.13, side: "top" },
-          { x: 0, y: h * 0.87, bw: w, bh: h * 0.13, side: "bottom" },
-          { x: 0, y: h * 0.13, bw: w * 0.075, bh: h * 0.74, side: "left" },
-          { x: w * 0.925, y: h * 0.13, bw: w * 0.075, bh: h * 0.74, side: "right" }
+          { x: w * 0.04, y: h * 0.015, bw: w * 0.92, bh: h * 0.115, side: "top" },
+          { x: w * 0.04, y: h * 0.87, bw: w * 0.92, bh: h * 0.115, side: "bottom" },
+          { x: w * 0.008, y: h * 0.135, bw: w * 0.062, bh: h * 0.73, side: "left" },
+          { x: w * 0.93, y: h * 0.135, bw: w * 0.062, bh: h * 0.73, side: "right" }
         ];
 
         bands.forEach((b, bIdx) => {
-          for (let yy = b.y + 6; yy < b.y + b.bh - 5; yy += stepY) {
-            for (let xx = b.x + 6; xx < b.x + b.bw - 5; xx += stepX) {
+          for (let yy = b.y + 5; yy < b.y + b.bh - 4; yy += stepY) {
+            for (let xx = b.x + 5; xx < b.x + b.bw - 4; xx += stepX) {
+              // Carve realistic stairways / concrete aisles between stand blocks
+              const relX = (xx - b.x) / Math.max(1, b.bw);
+              const relY = (yy - b.y) / Math.max(1, b.bh);
+              if ((b.side === "top" || b.side === "bottom") &&
+                  (Math.abs(relX - 0.25) < 0.014 || Math.abs(relX - 0.5) < 0.014 || Math.abs(relX - 0.75) < 0.014)) {
+                continue;
+              }
+              if ((b.side === "left" || b.side === "right") &&
+                  (Math.abs(relY - 0.33) < 0.02 || Math.abs(relY - 0.67) < 0.02)) {
+                continue;
+              }
+
               const seed = hashString(`${bIdx}_${xx}_${yy}_${this.homeId}`);
-              const occProb = b.side === "right" ? fillRatio * 0.35 : fillRatio;
+              const occProb = b.side === "right" ? fillRatio * 0.36 : fillRatio;
               const occupied = ((seed % 1000) / 1000) < occProb;
-              const isHomeFan = b.side !== "right" && ((seed >>> 3) % 100) < 78;
+              const isHomeFan = b.side !== "right" && ((seed >>> 3) % 100) < 82;
               const shirtColor = isHomeFan
                 ? (hClub?.id === game.userClubId ? palette[seed % 4] : palette[(seed >>> 5) % palette.length])
                 : palette[(seed >>> 7) % palette.length];
@@ -1458,13 +1472,255 @@
                 y: yy,
                 occupied,
                 shirtColor,
-                hasFlag: occupied && ((seed >>> 10) % 28 === 0),
-                hasScarf: occupied && ((seed >>> 12) % 16 === 0),
+                hasFlag: occupied && ((seed >>> 10) % 26 === 0),
+                hasScarf: occupied && ((seed >>> 12) % 14 === 0),
+                flagType: ((seed >>> 14) % 3 === 0) ? "iran" : "club",
                 phase: (seed % 100) / 10
               });
             }
           }
         });
+      },
+
+      buildPitchCache(w, h) {
+        const sponsorName = SPONSORS.find(s => s.id === game?.clubs?.[game.userClubId]?.sponsorId)?.name || "آریانا اسپورت";
+        const key = `${w}x${h}_${sponsorName}`;
+        if (this.pitchCacheKey === key && this.pitchCacheCanvas) return this.pitchCacheCanvas;
+        this.pitchCacheKey = key;
+
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext("2d");
+
+        // 1. Concrete stadium bowl base & tiered terraces
+        const bowlGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.15, w * 0.5, h * 0.5, w * 0.72);
+        bowlGrad.addColorStop(0, "#1c2029");
+        bowlGrad.addColorStop(0.75, "#13161d");
+        bowlGrad.addColorStop(1, "#0a0c10");
+        ctx.fillStyle = bowlGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stand concrete tier steps & safety railings
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+        for (let t = 1; t <= 4; t++) {
+          const insetX = w * 0.015 * t;
+          const insetY = h * 0.028 * t;
+          ctx.strokeRect(insetX, insetY, w - insetX * 2, h - insetY * 2);
+        }
+
+        // Yellow safety stair aisles
+        ctx.fillStyle = "rgba(234, 179, 8, 0.14)";
+        [0.25, 0.5, 0.75].forEach(rx => {
+          ctx.fillRect(w * rx - 3, h * 0.015, 6, h * 0.115);
+          ctx.fillRect(w * rx - 3, h * 0.87, 6, h * 0.115);
+        });
+
+        // Dark green track apron around pitch
+        const apronX = w * 0.072;
+        const apronY = h * 0.132;
+        const apronW = w * 0.856;
+        const apronH = h * 0.736;
+        ctx.fillStyle = "#0e291b";
+        ctx.fillRect(apronX, apronY, apronW, apronH);
+
+        // Perimeter LED advertising boards (Top & Bottom)
+        const ledH = Math.max(8, h * 0.018);
+        ctx.fillStyle = "#09090d";
+        ctx.fillRect(apronX + w * 0.02, apronY - ledH - 2, apronW - w * 0.04, ledH);
+        ctx.fillRect(apronX + w * 0.02, apronY + apronH + 2, apronW - w * 0.04, ledH);
+
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(apronX + w * 0.02, apronY - ledH - 2, apronW - w * 0.04, ledH);
+        ctx.strokeRect(apronX + w * 0.02, apronY + apronH + 2, apronW - w * 0.04, ledH);
+
+        ctx.fillStyle = "#facc15";
+        ctx.font = `bold ${Math.max(7, Math.round(ledH * 0.68))}px Tahoma, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`★ باشگاه فرهنگی ورزشی آریانا تهران • ${sponsorName} • لیگ فوتبال ایران ★`, w * 0.5, apronY - ledH * 0.5 - 2);
+        ctx.fillText(`★ ARIANA FC TEHRAN • ${sponsorName} • ارتش سرخ و طلایی ★`, w * 0.5, apronY + apronH + ledH * 0.5 + 2);
+
+        // Team dugouts / technical benches along bottom apron
+        const benchW = w * 0.095;
+        const benchH = h * 0.022;
+        ctx.fillStyle = "#1f2430";
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(w * 0.34, apronY + apronH - benchH - 1, benchW, benchH);
+        ctx.strokeRect(w * 0.34, apronY + apronH - benchH - 1, benchW, benchH);
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.fillRect(w * 0.565, apronY + apronH - benchH - 1, benchW, benchH);
+        ctx.strokeRect(w * 0.565, apronY + apronH - benchH - 1, benchW, benchH);
+
+        // 2. Main Pitch Turf with natural mowed stripes & organic micro-grain
+        const px0 = w * 0.085;
+        const py0 = h * 0.145;
+        const pw = w * 0.83;
+        const ph = h * 0.71;
+
+        const stripes = 14;
+        for (let i = 0; i < stripes; i++) {
+          ctx.fillStyle = i % 2 === 0 ? "#186b38" : "#1d7a41";
+          ctx.fillRect(px0 + (pw / stripes) * i, py0, pw / stripes + 1, ph);
+        }
+
+        // Subtle horizontal cross-cut sheen
+        for (let j = 0; j < 8; j++) {
+          ctx.fillStyle = j % 2 === 0 ? "rgba(255,255,255,0.018)" : "rgba(0,0,0,0.02)";
+          ctx.fillRect(px0, py0 + (ph / 8) * j, pw, ph / 8);
+        }
+
+        // Organic grass blades & worn turf texture (cached once!)
+        const grainStep = w < 640 ? 6 : 5;
+        for (let gy = py0 + 2; gy < py0 + ph - 2; gy += grainStep) {
+          for (let gx = px0 + 2; gx < px0 + pw - 2; gx += grainStep) {
+            const n = ((gx * 73856093) ^ (gy * 19349663)) >>> 0;
+            const mod = n % 17;
+            if (mod === 0) {
+              ctx.fillStyle = "rgba(187, 247, 208, 0.065)";
+              ctx.fillRect(gx, gy, 2, 1);
+            } else if (mod === 1) {
+              ctx.fillStyle = "rgba(5, 46, 22, 0.09)";
+              ctx.fillRect(gx, gy, 2, 2);
+            }
+          }
+        }
+
+        // Realistic worn grass patches inside goalmouths and center spot
+        const drawWearPatch = (cx, cy, rx, ry) => {
+          const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
+          g.addColorStop(0, "rgba(133, 108, 66, 0.18)");
+          g.addColorStop(1, "rgba(133, 108, 66, 0)");
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawWearPatch(px0 + pw * 0.045, py0 + ph * 0.5, pw * 0.05, ph * 0.16);
+        drawWearPatch(px0 + pw * 0.955, py0 + ph * 0.5, pw * 0.05, ph * 0.16);
+        drawWearPatch(px0 + pw * 0.5, py0 + ph * 0.5, pw * 0.04, ph * 0.08);
+
+        // 3. Crisp Chalk Pitch Markings
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.84)";
+        ctx.lineWidth = Math.max(1.5, w * 0.0026);
+        ctx.strokeRect(px0, py0, pw, ph);
+
+        // Halfway line & center circle
+        ctx.beginPath();
+        ctx.moveTo(px0 + pw * 0.5, py0);
+        ctx.lineTo(px0 + pw * 0.5, py0 + ph);
+        ctx.stroke();
+
+        const centerR = Math.min(pw, ph) * 0.145;
+        ctx.beginPath();
+        ctx.arc(px0 + pw * 0.5, py0 + ph * 0.5, centerR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(248, 250, 252, 0.9)";
+        ctx.beginPath();
+        ctx.arc(px0 + pw * 0.5, py0 + ph * 0.5, Math.max(2.2, w * 0.0032), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Penalty boxes, 6-yard boxes, penalty spots & penalty arcs
+        const penW = pw * 0.165;
+        const penH = ph * 0.56;
+        const sixW = pw * 0.06;
+        const sixH = ph * 0.28;
+
+        ctx.strokeRect(px0, py0 + (ph - penH) / 2, penW, penH);
+        ctx.strokeRect(px0 + pw - penW, py0 + (ph - penH) / 2, penW, penH);
+        ctx.strokeRect(px0, py0 + (ph - sixH) / 2, sixW, sixH);
+        ctx.strokeRect(px0 + pw - sixW, py0 + (ph - sixH) / 2, sixW, sixH);
+
+        const leftPenX = px0 + pw * 0.115;
+        const rightPenX = px0 + pw * 0.885;
+        ctx.beginPath();
+        ctx.arc(leftPenX, py0 + ph * 0.5, Math.max(2, w * 0.003), 0, Math.PI * 2);
+        ctx.arc(rightPenX, py0 + ph * 0.5, Math.max(2, w * 0.003), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Penalty box D-arcs
+        ctx.beginPath();
+        ctx.arc(leftPenX, py0 + ph * 0.5, centerR * 0.72, -0.92, 0.92);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(rightPenX, py0 + ph * 0.5, centerR * 0.72, Math.PI - 0.92, Math.PI + 0.92);
+        ctx.stroke();
+
+        // Corner arcs
+        const cRad = Math.max(5, w * 0.011);
+        ctx.beginPath(); ctx.arc(px0, py0, cRad, 0, Math.PI * 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px0 + pw, py0, cRad, Math.PI * 0.5, Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px0, py0 + ph, cRad, -Math.PI * 0.5, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px0 + pw, py0 + ph, cRad, Math.PI, Math.PI * 1.5); ctx.stroke();
+
+        // 4. 3D-feel Goal Frames with Inner Netting & Ground Shadows
+        const goalDepth = pw * 0.026;
+        const goalH = ph * 0.185;
+        const gyTop = py0 + (ph - goalH) / 2;
+
+        const drawGoal = (gx, isLeft) => {
+          // Soft shadow on grass
+          ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+          ctx.fillRect(isLeft ? gx - 2 : gx + 3, gyTop + 4, goalDepth, goalH);
+
+          // Netting background & mesh lines
+          ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+          ctx.fillRect(gx, gyTop, goalDepth, goalH);
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+          ctx.lineWidth = 0.8;
+          for (let ny = gyTop + 4; ny < gyTop + goalH; ny += 5) {
+            ctx.beginPath();
+            ctx.moveTo(gx, ny);
+            ctx.lineTo(gx + goalDepth, ny);
+            ctx.stroke();
+          }
+          for (let nx = gx + 4; nx < gx + goalDepth; nx += 5) {
+            ctx.beginPath();
+            ctx.moveTo(nx, gyTop);
+            ctx.lineTo(nx, gyTop + goalH);
+            ctx.stroke();
+          }
+
+          // Crossbar & goalposts
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, w * 0.0032);
+          ctx.strokeRect(gx, gyTop, goalDepth, goalH);
+        };
+
+        drawGoal(px0 - goalDepth, true);
+        drawGoal(px0 + pw, false);
+
+        // 5. Roof shadow overhang on top edge & Floodlight corner illumination
+        const roofGrad = ctx.createLinearGradient(0, 0, 0, h * 0.16);
+        roofGrad.addColorStop(0, "rgba(0, 0, 0, 0.52)");
+        roofGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = roofGrad;
+        ctx.fillRect(0, 0, w, h * 0.16);
+
+        const corners = [
+          [0, 0], [w, 0], [0, h], [w, h]
+        ];
+        corners.forEach(([lx, ly]) => {
+          const lightGrad = ctx.createRadialGradient(lx, ly, 4, lx, ly, w * 0.42);
+          lightGrad.addColorStop(0, "rgba(255, 250, 230, 0.14)");
+          lightGrad.addColorStop(0.5, "rgba(255, 250, 230, 0.04)");
+          lightGrad.addColorStop(1, "rgba(255, 250, 230, 0)");
+          ctx.fillStyle = lightGrad;
+          ctx.fillRect(0, 0, w, h);
+        });
+
+        this.pitchCacheCanvas = off;
+        return off;
       },
 
       spawnSmokeBurst(x, y, count = 14) {
@@ -1921,36 +2177,65 @@
 
       drawPlayerTopDown(ctx, t, px, py, r, isCarrier, nowMs) {
         const isHome = t.team === "home";
-        const moveBob = Math.sin(nowMs * 0.012 + t.phase) * 1.2;
+        const stride = Math.sin(nowMs * 0.015 + t.phase);
+        const moveBob = stride * 1.1;
 
-        ctx.fillStyle = "rgba(0,0,0,0.34)";
+        // Soft elliptical ground shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
         ctx.beginPath();
-        ctx.ellipse(px + 2, py + r * 0.78, r * 0.9, r * 0.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(px + 2.4, py + r * 0.82, r * 0.94, r * 0.44, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Selection / ball carrier tactical ring
+        if (isCarrier) {
+          ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(px, py + r * 0.65, r * 1.15, r * 0.56, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         ctx.save();
-        ctx.translate(px, py + moveBob * 0.35);
+        ctx.translate(px, py + moveBob * 0.3);
         ctx.rotate(t.angle);
 
-        const jerseyFill = t.pos === "GK" ? "#eab308" : (isHome ? "#dc2626" : "#f8fafc");
-        const jerseyStroke = isCarrier ? "#facc15" : (isHome ? "#7f1d1d" : "#1e293b");
+        // Animated legs / boots peeking under torso during stride
+        const legSwing = stride * (r * 0.42);
+        ctx.fillStyle = isHome ? "#111827" : "#1e293b";
+        ctx.beginPath();
+        ctx.ellipse(legSwing, -r * 0.45, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(-legSwing, r * 0.45, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
 
+        const jerseyFill = t.pos === "GK" ? "#eab308" : (isHome ? "#c8102e" : "#f8fafc");
+        const sleeveTrim = t.pos === "GK" ? "#111827" : (isHome ? "#18181b" : "#1d4ed8");
+        const jerseyStroke = isCarrier ? "#facc15" : (isHome ? "#7f1d1d" : "#334155");
+
+        // Shoulders & Jersey Torso
         ctx.fillStyle = jerseyFill;
         ctx.strokeStyle = jerseyStroke;
-        ctx.lineWidth = isCarrier ? 2.6 : 1.7;
+        ctx.lineWidth = isCarrier ? 2.2 : 1.5;
         ctx.beginPath();
-        ctx.ellipse(0, 0, r * 0.78, r * 1.05, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, r * 0.74, r * 1.08, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
+        // Shoulder sleeve accents
+        ctx.fillStyle = sleeveTrim;
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.86, r * 0.26, 0, Math.PI * 2);
+        ctx.arc(0, r * 0.86, r * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Deterministic Head & Hair Anatomy
         const app = t.app || { hairStyle: "classic_short", hairColor: "#141418", skinTone: "#e2ad84", headShape: "oval", hairVol: 1 };
-        const headR = r * 0.46;
+        const headR = r * 0.45;
         ctx.fillStyle = app.skinTone;
         ctx.beginPath();
         if (app.headShape === "square") {
-          ctx.roundRect(-headR * 0.9, -headR * 0.9, headR * 1.8, headR * 1.8, 4);
+          ctx.roundRect(-headR * 0.88, -headR * 0.88, headR * 1.76, headR * 1.76, 3.5);
         } else {
-          ctx.arc(0, 0, headR, 0, Math.PI * 2);
+          ctx.arc(r * 0.06, 0, headR, 0, Math.PI * 2);
         }
         ctx.fill();
 
@@ -1958,25 +2243,26 @@
           ctx.fillStyle = app.hairColor;
           ctx.beginPath();
           if (app.hairStyle === "long_hair") {
-            ctx.ellipse(-headR * 0.25, 0, headR * 1.15 * app.hairVol, headR * 1.12, 0, 0, Math.PI * 2);
+            ctx.ellipse(-headR * 0.22, 0, headR * 1.15 * app.hairVol, headR * 1.1, 0, 0, Math.PI * 2);
           } else if (app.hairStyle === "tied_back") {
-            ctx.arc(0, 0, headR * 0.95, 0, Math.PI * 2);
-            ctx.arc(-headR * 1.15, 0, headR * 0.36, 0, Math.PI * 2);
+            ctx.arc(r * 0.04, 0, headR * 0.94, 0, Math.PI * 2);
+            ctx.arc(-headR * 1.1, 0, headR * 0.35, 0, Math.PI * 2);
           } else if (app.hairStyle === "curly" || app.hairStyle === "coily") {
-            ctx.arc(0, 0, headR * 1.08 * app.hairVol, 0, Math.PI * 2);
+            ctx.arc(r * 0.04, 0, headR * 1.06 * app.hairVol, 0, Math.PI * 2);
           } else {
-            ctx.arc(headR * 0.08, 0, headR * 0.94, -Math.PI * 0.65, Math.PI * 0.65);
+            ctx.arc(r * 0.02, 0, headR * 0.94, Math.PI * 0.35, -Math.PI * 0.35);
           }
           ctx.fill();
         }
 
         ctx.restore();
 
+        // Crisp Shirt Number Badge below/on torso
         ctx.fillStyle = isHome || t.pos === "GK" ? "#ffffff" : "#0f172a";
         ctx.font = `bold ${Math.max(8, Math.round(r * 0.72))}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(String(t.num), px, py + r * 0.12);
+        ctx.fillText(String(t.num), px, py + r * 0.14);
       },
 
       drawPitch(nowMs = performance.now()) {
@@ -1992,46 +2278,74 @@
         }
         const ctx = canvas.getContext("2d");
 
-        ctx.fillStyle = "#111318";
-        ctx.fillRect(0, 0, w, h);
+        // Blit cached high-detail stadium & textured grass turf (60fps mobile smooth)
+        const cachedBg = this.buildPitchCache(w, h);
+        ctx.drawImage(cachedBg, 0, 0);
 
         this.buildCrowdCache(w, h, this.fillRatio);
 
+        // Dynamic occupancy-accurate spectators
         const isExcited = this.goalBannerTimer > 0 || (this.isDerby && this.minute > 75);
+        const seatR = Math.max(2.1, w * 0.004);
         this.crowdSeats.forEach(s => {
           if (!s.occupied) {
-            ctx.fillStyle = "#232732";
-            ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
+            ctx.fillStyle = "rgba(35, 39, 50, 0.78)";
+            ctx.fillRect(s.x - 2, s.y - 1.5, 4, 3);
             return;
           }
-          const bob = isExcited ? Math.sin(nowMs * 0.015 + s.phase) * 2.2 : Math.sin(nowMs * 0.004 + s.phase) * 0.7;
+          const bob = isExcited
+            ? Math.sin(nowMs * 0.016 + s.phase) * 2.4
+            : Math.sin(nowMs * 0.0045 + s.phase) * 0.65;
+
+          // Spectator shadow + shoulders/head
+          ctx.fillStyle = "rgba(0,0,0,0.32)";
+          ctx.beginPath();
+          ctx.arc(s.x + 1, s.y + bob + 1.2, seatR, 0, Math.PI * 2);
+          ctx.fill();
+
           ctx.fillStyle = s.shirtColor;
           ctx.beginPath();
-          ctx.arc(s.x, s.y + bob, Math.max(2.2, w * 0.0042), 0, Math.PI * 2);
+          ctx.arc(s.x, s.y + bob, seatR, 0, Math.PI * 2);
           ctx.fill();
 
           if (s.hasScarf) {
-            ctx.strokeStyle = "#eab308";
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(s.x - 3, s.y + bob);
-            ctx.lineTo(s.x + 3, s.y + bob);
+            ctx.moveTo(s.x - 3.5, s.y + bob - 1);
+            ctx.lineTo(s.x + 3.5, s.y + bob - 1);
             ctx.stroke();
           }
           if (s.hasFlag) {
-            ctx.strokeStyle = "#ef4444";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(s.x, s.y + bob);
-            ctx.lineTo(s.x + Math.cos(nowMs * 0.008 + s.phase) * 6, s.y + bob - 7);
-            ctx.stroke();
+            const waveX = Math.cos(nowMs * 0.008 + s.phase) * 7;
+            if (s.flagType === "iran") {
+              // Tri-color Iranian flag (Green / White / Red)
+              ctx.fillStyle = "#16a34a";
+              ctx.fillRect(s.x, s.y + bob - 9, 7, 2);
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(s.x, s.y + bob - 7, 7, 2);
+              ctx.fillStyle = "#dc2626";
+              ctx.fillRect(s.x, s.y + bob - 5, 7, 2);
+            } else {
+              // Ariana Red & Gold club flag
+              ctx.strokeStyle = "#ef4444";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y + bob);
+              ctx.lineTo(s.x + waveX, s.y + bob - 8);
+              ctx.stroke();
+            }
           }
         });
 
-        ctx.fillStyle = "rgba(234, 179, 8, 0.16)";
+        // VIP & Press Box banner on top stand
+        ctx.fillStyle = "rgba(15, 15, 20, 0.82)";
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.5)";
+        ctx.lineWidth = 1;
         ctx.fillRect(w * 0.34, 2, w * 0.32, h * 0.032);
+        ctx.strokeRect(w * 0.34, 2, w * 0.32, h * 0.032);
         ctx.fillStyle = "#facc15";
-        ctx.font = `bold ${Math.max(8, Math.round(h * 0.022))}px Tahoma, sans-serif`;
+        ctx.font = `bold ${Math.max(8, Math.round(h * 0.021))}px Tahoma, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("جایگاه ویژه و اصحاب رسانه • ارتش آریانا", w * 0.5, h * 0.018);
@@ -2040,54 +2354,6 @@
         const py0 = h * 0.145;
         const pw = w * 0.83;
         const ph = h * 0.71;
-
-        const stripes = 12;
-        for (let i = 0; i < stripes; i++) {
-          ctx.fillStyle = i % 2 === 0 ? "#156534" : "#18753c";
-          ctx.fillRect(px0 + (pw / stripes) * i, py0, pw / stripes + 1, ph);
-        }
-
-        ctx.strokeStyle = "rgba(255,255,255,0.78)";
-        ctx.lineWidth = Math.max(1.5, w * 0.0028);
-        ctx.strokeRect(px0, py0, pw, ph);
-
-        ctx.beginPath();
-        ctx.moveTo(px0 + pw * 0.5, py0);
-        ctx.lineTo(px0 + pw * 0.5, py0 + ph);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(px0 + pw * 0.5, py0 + ph * 0.5, Math.min(pw, ph) * 0.145, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(px0 + pw * 0.5, py0 + ph * 0.5, Math.max(2, w * 0.003), 0, Math.PI * 2);
-        ctx.fill();
-
-        const penW = pw * 0.165;
-        const penH = ph * 0.56;
-        const sixW = pw * 0.06;
-        const sixH = ph * 0.28;
-
-        ctx.strokeRect(px0, py0 + (ph - penH) / 2, penW, penH);
-        ctx.strokeRect(px0 + pw - penW, py0 + (ph - penH) / 2, penW, penH);
-        ctx.strokeRect(px0, py0 + (ph - sixH) / 2, sixW, sixH);
-        ctx.strokeRect(px0 + pw - sixW, py0 + (ph - sixH) / 2, sixW, sixH);
-
-        ctx.beginPath();
-        ctx.arc(px0 + pw * 0.115, py0 + ph * 0.5, Math.max(2, w * 0.003), 0, Math.PI * 2);
-        ctx.arc(px0 + pw * 0.885, py0 + ph * 0.5, Math.max(2, w * 0.003), 0, Math.PI * 2);
-        ctx.fill();
-
-        const goalDepth = pw * 0.025;
-        const goalH = ph * 0.18;
-        ctx.fillStyle = "rgba(255,255,255,0.14)";
-        ctx.strokeStyle = "#f8fafc";
-        ctx.fillRect(px0 - goalDepth, py0 + (ph - goalH) / 2, goalDepth, goalH);
-        ctx.strokeRect(px0 - goalDepth, py0 + (ph - goalH) / 2, goalDepth, goalH);
-        ctx.fillRect(px0 + pw, py0 + (ph - goalH) / 2, goalDepth, goalH);
-        ctx.strokeRect(px0 + pw, py0 + (ph - goalH) / 2, goalDepth, goalH);
 
         if (this.setPiece && this.setPiece.timer > 0) {
           const spX = px0 + this.setPiece.x * pw;
@@ -2099,34 +2365,63 @@
           ctx.stroke();
         }
 
+        // Depth-sorted players (top-to-bottom Y sorting so overlapping players look natural)
         const baseR = Math.max(8, Math.min(15, w * 0.016));
-        this.tokens.forEach((t, idx) => {
+        const indexedTokens = this.tokens.map((t, idx) => ({ t, idx })).sort((a, b) => a.t.y - b.t.y);
+        indexedTokens.forEach(({ t, idx }) => {
           const tpx = px0 + t.x * pw;
           const tpy = py0 + t.y * ph;
           const depthScale = 0.9 + (t.y * 0.18);
           this.drawPlayerTopDown(ctx, t, tpx, tpy, baseR * depthScale, idx === this.ball.carrierIdx, nowMs);
         });
 
+        // Ball motion trail
         if (this.ball.trail.length > 1) {
           for (let i = 0; i < this.ball.trail.length - 1; i++) {
             const pt = this.ball.trail[i];
-            ctx.fillStyle = `rgba(255,255,255,${(i + 1) * 0.045})`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${(i + 1) * 0.042})`;
             ctx.beginPath();
-            ctx.arc(px0 + pt.x * pw, py0 + pt.y * ph, Math.max(2.5, baseR * 0.3), 0, Math.PI * 2);
+            ctx.arc(px0 + pt.x * pw, py0 + pt.y * ph, Math.max(2.2, baseR * 0.28), 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        const bpx = px0 + this.ball.x * pw;
-        const bpy = py0 + this.ball.y * ph - this.ball.loft * (baseR * 1.1);
+        // 3D-feel separated ball shadow & lofted ball scaling
+        const groundX = px0 + this.ball.x * pw;
+        const groundY = py0 + this.ball.y * ph;
+        const liftPx = this.ball.loft * (baseR * 1.75);
+        const ballR = Math.max(4.4, baseR * (0.43 + this.ball.loft * 0.24));
+
+        // Ground shadow stays on grass and shifts slightly with loft height
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(
+          groundX + liftPx * 0.35 + 1.5,
+          groundY + liftPx * 0.25 + 2,
+          ballR * (0.95 - this.ball.loft * 0.2),
+          ballR * (0.65 - this.ball.loft * 0.15),
+          0, 0, Math.PI * 2
+        );
+        ctx.fill();
+
+        // Lofted ball body
+        const bpx = groundX;
+        const bpy = groundY - liftPx;
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#09090c";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(bpx, bpy, Math.max(4.5, baseR * 0.44), 0, Math.PI * 2);
+        ctx.arc(bpx, bpy, ballR, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
+        // Subtle pentagon seam dot on ball
+        ctx.fillStyle = "#18181b";
+        ctx.beginPath();
+        ctx.arc(bpx + Math.cos(nowMs * 0.015) * (ballR * 0.35), bpy + Math.sin(nowMs * 0.015) * (ballR * 0.35), ballR * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Silent visual smoke / flare drift
         this.smokeParticles.forEach(sp => {
           ctx.save();
           ctx.globalAlpha = sp.alpha;
