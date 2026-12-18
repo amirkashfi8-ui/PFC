@@ -2257,9 +2257,8 @@
           const hasPossession = carrierTeam === t.team;
           const ballProgress = t.team === "home" ? bx : 1 - bx;
           const ballSide = (by - 0.5);
-          const mentality = t.team === "home" || this.homeId !== game.userClubId
-            ? this.liveMentality
-            : "Balanced";
+          const isUserSide = (t.team === "home" ? this.homeId : this.awayId) === game.userClubId;
+          const mentality = isUserSide ? this.liveMentality : "Balanced";
           const attackingMind = ["Attacking", "HighPress", "Direct", "Wings"].includes(mentality);
           const defensiveMind = mentality === "Defensive";
           const supportPush = hasPossession ? (attackingMind ? 0.105 : 0.065) : -0.025;
@@ -2278,9 +2277,8 @@
             tx -= direction * (defensiveMind ? 0.035 : 0);
           }
 
-          if (t.team === "home" && attackingMind) tx += 0.025;
-          if (t.team === "home" && defensiveMind) tx -= 0.035;
-          if (t.team === "away" && this.liveMentality === "Attacking") tx -= 0.018;
+          if (isUserSide && attackingMind) tx += direction * 0.025;
+          if (isUserSide && defensiveMind) tx -= direction * 0.035;
 
           const distToBall = Math.hypot(t.x - bx, t.y - by);
           if (isCarrier) {
