@@ -463,6 +463,44 @@
       font-size: 13px;
       color: var(--text-main);
     }
+
+    /* Dedicated live match broadcast page */
+    body.live-match-mode { background: #050a08; overflow-x: hidden; }
+    body.live-match-mode .topbar,
+    body.live-match-mode .subnav,
+    body.live-match-mode .bottom-nav { display: none !important; }
+    body.live-match-mode .main-wrap {
+      width: 100%; max-width: 1540px; padding: 12px 14px 28px;
+    }
+    body.live-match-mode .match-live-page { width: 100%; }
+    .live-page-toolbar {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:10px 12px; margin-bottom:10px; border:1px solid rgba(255,255,255,.12);
+      border-radius:12px; background:linear-gradient(110deg,#101b17,#111119);
+    }
+    .live-page-brand { display:flex; align-items:center; gap:9px; font-weight:900; }
+    .live-page-dot { width:9px; height:9px; border-radius:50%; background:#ef4444; box-shadow:0 0 12px #ef4444; }
+    .live-page-actions { display:flex; gap:7px; flex-wrap:wrap; }
+    body.live-match-mode .scoreboard { margin-bottom:10px; padding:14px; }
+    body.live-match-mode .pitch-container {
+      width:100%; margin:0 auto 12px; border-radius:14px;
+      border:2px solid rgba(234,179,8,.42);
+      box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 28px rgba(16,185,129,.08);
+    }
+    body.live-match-mode canvas#pitchCanvas { width:100%; aspect-ratio:16 / 9; }
+    body.live-match-mode .event-feed { max-height:260px; }
+    .live-lower-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr); gap:10px; }
+    .live-lower-grid > .card { min-width:0; }
+    @media (max-width:760px) {
+      body.live-match-mode .main-wrap { padding:8px 8px 18px; }
+      .live-page-toolbar { padding:8px; }
+      .live-page-brand { font-size:12px; }
+      body.live-match-mode .scoreboard { padding:10px; }
+      body.live-match-mode .team-name-box { font-size:12px; }
+      body.live-match-mode .score-num { font-size:22px; padding:6px 10px; }
+      body.live-match-mode canvas#pitchCanvas { aspect-ratio: 4 / 3; }
+      .live-lower-grid { grid-template-columns:1fr; gap:0; }
+    }
   </style>
 </head>
 <body data-theme="crimson">
@@ -2656,6 +2694,14 @@
         const benchPlayers = (uClub?.benchIds || []).map(id => game.players[id]).filter(Boolean);
 
         container.innerHTML = `
+          <div class="match-live-page">
+          <div class="live-page-toolbar">
+            <div class="live-page-brand"><span class="live-page-dot"></span><span>LIVE MATCH <span style="color:var(--gold);">| پخش زنده</span></span></div>
+            <div class="live-page-actions">
+              <button onclick="exitLiveMatchPage()">↩ بازگشت به مدیریت</button>
+              <button onclick="toggleLiveFullscreen()">⛶ تمام‌صفحه</button>
+            </div>
+          </div>
           <div class="scoreboard">
             <div class="tv-sponsor-bar">
               <span>📺 پخش زنده تلویزیونی</span>
@@ -2696,6 +2742,7 @@
             <div class="stat-pill">خطا / کارت<strong>${toFa(this.foulsHome)}/${toFa(this.cardsHome)} - ${toFa(this.foulsAway)}/${toFa(this.cardsAway)}</strong></div>
           </div>
 
+          <div class="live-lower-grid">
           <div class="card">
             <div class="card-title" style="margin-bottom:8px;">دستورات زنده سرمربی (${game.coachName})</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
@@ -2731,6 +2778,8 @@
                 </div>
               `).join("") || "<div style='font-size:12px; color:var(--text-muted);'>هنوز رویدادی ثبت نشده است.</div>"}
             </div>
+          </div>
+          </div>
           </div>
         `;
         this.drawPitch();
@@ -2973,6 +3022,7 @@
       });
       renderSubnav();
       renderCurrentView();
+      syncLiveMatchPageMode();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -3020,6 +3070,26 @@
       activeSubTab[activeMainTab] = subId;
       renderSubnav();
       renderCurrentView();
+      syncLiveMatchPageMode();
+    }
+
+    function syncLiveMatchPageMode() {
+      const isLivePage = activeMainTab === "match" && activeSubTab.match === "live";
+      document.body.classList.toggle("live-match-mode", isLivePage);
+    }
+
+    function exitLiveMatchPage() {
+      switchTab("dashboard");
+    }
+
+    function toggleLiveFullscreen() {
+      const target = document.querySelector(".match-live-page");
+      if (!target) return;
+      if (!document.fullscreenElement && target.requestFullscreen) {
+        target.requestFullscreen().catch(() => showToast("تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود"));
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
 
     function renderSquadByPosTable(roster, uClub) {
@@ -3085,6 +3155,7 @@
       const view = document.getElementById("viewContainer");
       if (!view || !game || !game.clubs || !game.clubs[game.userClubId]) return;
       const sub = activeSubTab[activeMainTab];
+      syncLiveMatchPageMode();
       const uClub = game.clubs[game.userClubId];
       const roster = Object.values(game.players || {}).filter(p => p.clubId === game.userClubId);
 
