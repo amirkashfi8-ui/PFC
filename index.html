@@ -2251,26 +2251,48 @@
         this.tokens.forEach((t, idx) => {
           const prevX = t.x;
           const prevY = t.y;
-          let tx = t.baseX + (bx - 0.5) * 0.34;
-          let ty = t.baseY + (by - 0.5) * 0.22;
+          const direction = t.team === "home" ? 1 : -1;
+          const isCarrier = idx === this.ball.carrierIdx;
+          const carrierTeam = carrier?.team || (bx < 0.5 ? "home" : "away");
+          const hasPossession = carrierTeam === t.team;
+          const ballProgress = t.team === "home" ? bx : 1 - bx;
+          const ballSide = (by - 0.5);
+          const mentality = t.team === "home" || this.homeId !== game.userClubId
+            ? this.liveMentality
+            : "Balanced";
+          const attackingMind = ["Attacking", "HighPress", "Direct", "Wings"].includes(mentality);
+          const defensiveMind = mentality === "Defensive";
+          const supportPush = hasPossession ? (attackingMind ? 0.105 : 0.065) : -0.025;
+          const lineShift = (ballProgress - 0.5) * (t.pos === "DEF" ? 0.075 : 0.12);
 
-          if (t.team === "home") {
-            if (this.liveMentality === "Attacking" || this.liveMentality === "HighPress") tx += 0.06;
-            else if (this.liveMentality === "Defensive") tx -= 0.05;
+          let tx = t.baseX + direction * (supportPush + lineShift);
+          let ty = t.baseY + ballSide * (t.pos === "DEF" ? 0.12 : t.pos === "MID" ? 0.20 : 0.27);
+
+          if (t.pos === "FWD") {
+            tx += direction * (hasPossession ? 0.055 : 0.015);
+            ty += Math.sin(nowMs * 0.0018 + t.phase) * 0.035;
+          } else if (t.pos === "MID") {
+            tx += direction * (hasPossession ? 0.018 : -0.012);
+            ty += Math.sin(nowMs * 0.0015 + t.phase) * 0.022;
+          } else if (t.pos === "DEF") {
+            tx -= direction * (defensiveMind ? 0.035 : 0);
           }
 
+          if (t.team === "home" && attackingMind) tx += 0.025;
+          if (t.team === "home" && defensiveMind) tx -= 0.035;
+          if (t.team === "away" && this.liveMentality === "Attacking") tx -= 0.018;
+
           const distToBall = Math.hypot(t.x - bx, t.y - by);
-          if (idx === this.ball.carrierIdx) {
+          if (isCarrier) {
             tx = bx;
             ty = by;
-          } else if (distToBall < 0.22 && t.pos !== "GK") {
-            tx = t.x + (bx - t.x) * 0.45;
-            ty = t.y + (by - t.y) * 0.45;
+          } else if (t.pos !== "GK" && distToBall < 0.17) {
+            const chase = t.pos === "MID" ? 0.34 : 0.25;
+            tx = t.x + (bx - t.x) * chase;
+            ty = t.y + (by - t.y) * chase;
           } else {
-            const weaveX = Math.cos(nowMs * 0.0026 + t.phase) * 0.022;
-            const weaveY = Math.sin(nowMs * 0.0031 + t.phase) * 0.022;
-            tx += weaveX;
-            ty += weaveY;
+            tx += Math.cos(nowMs * 0.0026 + t.phase) * 0.012;
+            ty += Math.sin(nowMs * 0.0031 + t.phase) * 0.014;
           }
 
           if (t.pos === "GK") {
